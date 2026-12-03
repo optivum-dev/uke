@@ -1,0 +1,4462 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logowanie i rejestracja (deweloperzy) - Urząd Komunikacji Elektronicznej</title>
+  <link rel="icon" type="image/png" href="apple-icon-114x114.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-mode-banner {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background-color: #f2f6fc;
+      border-left: 3px solid #15418c;
+      border-radius: 0 3px 3px 0;
+      font-size: 13px;
+      color: #2c3e58;
+    }
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .role-admin {
+      background-color: #fde8e8;
+      color: #9b1c1c;
+      border-color: #f8b4b4;
+    }
+    .role-official {
+      background-color: #e8eef8;
+      color: #15418c;
+      border-color: #b8c8e6;
+    }
+    .role-citizen {
+      background-color: #f3f4f6;
+      color: #374151;
+      border-color: #d1d5db;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-approved {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .status-pending {
+      background-color: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .table-btn.confirm-btn {
+      border-color: #10b981;
+      background-color: #ecfdf5;
+      color: #065f46;
+      font-weight: 600;
+    }
+    .table-btn.confirm-btn:hover {
+      background-color: #d1fae5;
+    }
+    .table-btn.revoke-btn {
+      border-color: #f59e0b;
+      background-color: #fffbeb;
+      color: #92400e;
+    }
+    .table-btn.revoke-btn:hover {
+      background-color: #fef3c7;
+    }
+    .stats-chart-card {
+      background-color: #ffffff;
+      border: 1px solid #d4dae3;
+      border-radius: 3px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(16, 36, 72, 0.04);
+    }
+    .stats-chart-canvas {
+      width: 100%;
+      display: block;
+    }
+    .stats-color-swatch {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      vertical-align: middle;
+    }
+    .multi-select-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .multi-select-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 230px;
+      height: 35px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background-color: #ffffff;
+      color: #1f2937;
+      border: 1px solid #b8c2cf;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .multi-select-btn:hover {
+      border-color: #15418c;
+    }
+    .multi-select-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      z-index: 40;
+      min-width: 310px;
+      max-width: 380px;
+      background-color: #ffffff;
+      border: 1px solid #b8c2cf;
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      padding: 8px;
+    }
+    .multi-select-menu.open {
+      display: block;
+    }
+    .multi-select-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .multi-select-quick-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .multi-select-mini-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 3px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .multi-select-mini-btn:hover {
+      background-color: #e2e8f0;
+    }
+    .multi-select-options {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .multi-select-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+      color: #111827;
+      cursor: pointer;
+    }
+    .multi-select-option:hover {
+      background-color: #f1f5f9;
+    }
+    .multi-select-option input[type="checkbox"] {
+      margin: 0;
+      cursor: pointer;
+    }
+    .multi-select-op-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .multi-select-op-count {
+      font-weight: 600;
+      color: #475569;
+      font-size: 11px;
+    }
+    .contact-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .contact-form-full {
+      grid-column: 1 / -1;
+    }
+    .contact-textarea {
+      min-height: 86px;
+      resize: vertical;
+      font-family: inherit;
+      line-height: 1.45;
+    }
+    .ann-duration-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .ann-duration-value {
+      width: 110px;
+    }
+    .ann-duration-unit {
+      width: auto;
+      min-width: 130px;
+    }
+    .ann-priority-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .ann-priority-info {
+      background-color: #e8eef8;
+      color: #15418c;
+      border: 1px solid #c3d2ec;
+    }
+    .ann-priority-warning {
+      background-color: #fff8e6;
+      color: #8f5500;
+      border: 1px solid #f5d38c;
+    }
+    .ann-priority-urgent {
+      background-color: #fde8e8;
+      color: #9b1c1c;
+      border: 1px solid #f8b4b4;
+    }
+    .status-expired {
+      background-color: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+    }
+    @media (max-width: 720px) {
+      .contact-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- NAGŁÓWEK SERWISU -->
+    <header>
+      <div class="brand-group">
+        <a href="/uke/" class="bip-logo" title="Biuletyn Informacji Publicznej">
+          <img src="logo-bip.png" alt="Logo BIP - Biuletyn Informacji Publicznej" height="46">
+        </a>
+
+        <a href="/uke/" class="uke-logo-link" title="Urząd Komunikacji Elektronicznej">
+          <img src="logo-uke.png" alt="Logo UKE" height="44">
+        </a>
+
+        <div class="brand-divider"></div>
+
+        <div class="office-title">Urząd Komunikacji Elektronicznej</div>
+      </div>
+    </header>
+
+    <!-- ZAKŁADKI PO LEWEJ + EKRAN DEWELOPERSKI -->
+    <div class="page-body">
+      <aside class="sidebar" aria-label="Zakładki informacyjne">
+        <ul class="sidebar-nav">
+          <li class="sidebar-item-group">
+            <div class="sidebar-parent-row">
+              <a href="/uke/" class="sidebar-link">
+                <span>Dostawca usług</span>
+              </a>
+              <button
+                type="button"
+                id="toggleDevSidebarSubmenuBtn"
+                class="sidebar-expand-btn"
+                aria-expanded="false"
+                aria-controls="devSidebarSubmenu"
+                title="Rozwiń podzakładki"
+              >&#9656;</button>
+            </div>
+            <ul id="devSidebarSubmenu" class="sidebar-submenu">
+              <li>
+                <a href="/uke/#tablica-numeracji" class="sidebar-sublink">
+                  <span>Tablica numeracji</span>
+                  <span>&rsaquo;</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <a href="polityka-prywatnosci" class="sidebar-link">
+              <span>Polityka prywatności</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="warunki-korzystania" class="sidebar-link">
+              <span>Warunki korzystania</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="rodo" class="sidebar-link">
+              <span>RODO</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="kontakt" class="sidebar-link">
+              <span>Kontakt</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="/uke/#komunikaty" class="sidebar-link">
+              <span>Komunikaty</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <div class="dev-badge">Strefa dla deweloperów i programistów · Baza Firebase (uke-gov)</div>
+        <h1 class="page-title">Logowanie i rejestracja konta</h1>
+
+        <p class="description-text">
+          Panel dla deweloperów i programistów połączony z bazą danych Firebase (Firestore). Nowo zarejestrowane konta wymagają podania imienia i nazwiska oraz potwierdzenia przez Administratora lub Urzędnika przed pierwszym logowaniem. Po zalogowaniu możesz zarządzać kontami, bazą numerów telefonów, planem numeracji, tablicami danych XML, bazą danych, informacjami kontaktowymi, komunikatami oraz statystykami operatorów.
+        </p>
+
+        <section class="auth-section" aria-label="Formularz logowania, rejestracji oraz zarządzania danymi">
+          <div id="authTabs" class="auth-tabs" role="tablist" aria-label="Tryb konta">
+            <button type="button" id="tabLoginBtn" class="auth-tab active" role="tab" aria-selected="true">Logowanie</button>
+            <button type="button" id="tabRegisterBtn" class="auth-tab" role="tab" aria-selected="false">Rejestracja konta</button>
+          </div>
+
+          <div id="authModeBanner" class="auth-mode-banner">
+            <strong>Logowanie:</strong> wprowadź swój login oraz hasło, aby przejść do panelu zarządzania danymi UKE.
+          </div>
+
+          <form id="authForm" class="auth-form" novalidate>
+            <div id="fullNameFieldGroup" class="form-field" style="display: none;">
+              <label for="fullNameInput" class="field-label">Imię i nazwisko <span style="color:#b91c1c;">*</span></label>
+              <input
+                type="text"
+                id="fullNameInput"
+                class="text-input"
+                autocomplete="name"
+                placeholder="Wpisz imię i nazwisko (np. Kacper Gnyp)"
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="loginInput" class="field-label">Login</label>
+              <input
+                type="text"
+                id="loginInput"
+                class="text-input"
+                autocomplete="username"
+                placeholder="Wpisz login"
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="passwordInput" class="field-label">Hasło</label>
+              <div class="password-input-row">
+                <input
+                  type="password"
+                  id="passwordInput"
+                  class="text-input"
+                  autocomplete="current-password"
+                  placeholder="Wpisz hasło"
+                >
+                <button type="button" id="togglePasswordBtn" class="secondary-btn toggle-pw-btn" aria-pressed="false">Pokaż</button>
+              </div>
+            </div>
+
+            <div id="phoneFieldGroup" class="form-field" style="display: none;">
+              <label for="accountPhoneInput" class="field-label">Numer telefonu (opcjonalnie)</label>
+              <input
+                type="text"
+                id="accountPhoneInput"
+                class="text-input"
+                maxlength="18"
+                autocomplete="tel"
+                placeholder="Wprowadź numer telefonu (opcjonalnie)"
+              >
+            </div>
+
+            <div id="rememberRow" class="remember-row">
+              <button type="button" id="rememberUkeBtn" class="remember-btn" aria-pressed="false">
+                <span id="rememberIndicator" class="remember-indicator"></span>
+                <span>Zapamiętaj logowanie do systemu UKE</span>
+              </button>
+            </div>
+
+            <div>
+              <button type="submit" id="authSubmitBtn" class="submit-btn submit-btn-primary">Zaloguj się</button>
+            </div>
+          </form>
+
+          <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
+
+          <!-- WIDOK PO ZALOGOWANIU -->
+          <div id="devDashboard" class="dev-dashboard" style="display: none;">
+            <div class="account-header">
+              <div>
+                Zalogowano jako: <strong id="activeUserLogin"></strong>
+                <span id="activeUserRoleBadge" class="role-badge role-citizen" style="margin-left: 8px;">Obywatel</span>
+              </div>
+              <button type="button" id="logoutBtn" class="secondary-btn">Wyloguj</button>
+            </div>
+
+            <!-- EKRANY PANELU DEWELOPERA -->
+            <div class="dev-screens-nav" role="tablist" aria-label="Ekrany panelu dewelopera">
+              <button type="button" class="dev-screen-tab active" data-screen="phones" role="tab" aria-selected="true">
+                Baza z numerami
+              </button>
+              <button type="button" class="dev-screen-tab" data-screen="accounts" role="tab" aria-selected="false">
+                Lista kont w systemie
+              </button>
+              <button type="button" class="dev-screen-tab" data-screen="numbering" role="tab" aria-selected="false">
+                Plan numeracji w bazie
+              </button>
+              <button type="button" class="dev-screen-tab" data-screen="tables" role="tab" aria-selected="false">
+                Tablice danych
+              </button>
+              <button type="button" class="dev-screen-tab" data-screen="database" role="tab" aria-selected="false">
+                Baza danych
+              </button>
+              <button type="button" class="dev-screen-tab" data-screen="stats" role="tab" aria-selected="false">
+                Statystyki
+              </button>
+              <button type="button" class="dev-screen-tab" data-screen="contact" role="tab" aria-selected="false">
+                Inf. kontaktowe
+              </button>
+              <button type="button" class="dev-screen-tab" data-screen="announcements" role="tab" aria-selected="false">
+                Komunikaty
+              </button>
+            </div>
+
+            <!-- EKRAN 1: BAZA Z NUMERAMI -->
+            <div id="screenPhones" class="dev-screen active">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <h2 class="sub-heading">Baza z numerami telefonów (w tym z zakładania kont)</h2>
+                  <button type="button" id="openAddPhoneModalBtn" class="submit-btn submit-btn-primary">Dodaj nowy numer telefonu</button>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Tabela numerów telefonów">
+                    <thead>
+                      <tr>
+                        <th>Numer telefonu</th>
+                        <th>Operator</th>
+                        <th>Rodzaj sieci</th>
+                        <th>Akcje</th>
+                      </tr>
+                    </thead>
+                    <tbody id="phonesTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- EKRAN 2: LISTA KONT W SYSTEMIE -->
+            <div id="screenAccounts" class="dev-screen">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <h2 class="sub-heading">Lista kont w systemie (Firebase)</h2>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Tabela kont w bazie">
+                    <thead>
+                      <tr>
+                        <th>Login</th>
+                        <th>Imię i nazwisko</th>
+                        <th>Rola</th>
+                        <th>Status konta</th>
+                        <th>Hasło</th>
+                        <th>Numer konta</th>
+                        <th>Akcje</th>
+                      </tr>
+                    </thead>
+                    <tbody id="accountsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- EKRAN 3: PLAN NUMERACJI W BAZIE -->
+            <div id="screenNumbering" class="dev-screen">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <div>
+                    <h2 class="sub-heading">Plan numeracji w bazie danych</h2>
+                    <div id="numberingSummary" class="numbering-summary">Wpisów w bazie: 0</div>
+                  </div>
+                  <div class="numbering-actions-group">
+                    <button type="button" id="openAddPlanModalBtn" class="submit-btn submit-btn-primary">Dodaj plan numeracji</button>
+                  </div>
+                </div>
+
+                <!-- PRZESYŁANIE NUMERACJI Z PLIKU -->
+                <div class="file-import-box" aria-label="Przesyłanie planu numeracji z pliku">
+                  <div class="file-import-top">
+                    <label for="numberingFileInput" class="field-label">Prześlij plik z numeracją (.json, .csv, .txt, .xml)</label>
+                    <span class="file-import-hint">Zapisuje do <code>numberingPlan</code>, <code>nrnp_numbers</code> oraz <code>numberingPlanFiles</code></span>
+                  </div>
+
+                  <div class="file-import-controls">
+                    <input type="file" id="numberingFileInput" class="file-input" accept=".json,.csv,.txt,.xml,text/csv,text/plain,text/xml,application/xml,application/json">
+                    <select id="numberingMergeMode" class="text-input select-input merge-mode-select" title="Tryb zapisu przy istniejącym operatorze">
+                      <option value="merge">Dołącz prefiksy do istniejącego operatora</option>
+                      <option value="replace">Nadpisz prefiksy istniejącego operatora</option>
+                    </select>
+                    <button type="button" id="importNumberingFileBtn" class="submit-btn">Wczytaj i zapisz plik</button>
+                  </div>
+
+                  <div id="numberingFileStatus" class="file-import-status" aria-live="polite"></div>
+
+                  <div class="uploaded-files-block">
+                    <div class="uploaded-files-header">
+                      <div class="uploaded-files-title">Przesłane pliki (kolekcja <code>numberingPlanFiles</code>):</div>
+                      <button type="button" id="clearUploadedFilesHistoryBtn" class="table-btn delete-btn">Wyczyść historię plików</button>
+                    </div>
+                    <ul id="uploadedFilesList" class="uploaded-files-list">
+                      <li class="uploaded-file-empty">Brak zapisanych plików w kolekcji.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- WYSZUKIWANIE / FILTROWANIE W TABELI -->
+                <div class="table-filter-bar">
+                  <input type="text" id="numberingSearchInput" class="text-input filter-search-input" placeholder="Filtruj po operatorze, rodzaju sieci lub prefiksie...">
+                  <button type="button" id="clearNumberingFilterBtn" class="secondary-btn">Wyczyść filtr</button>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Tabela planu numeracji w bazie">
+                    <thead>
+                      <tr>
+                        <th>Operator</th>
+                        <th>Rodzaj sieci</th>
+                        <th>Prefiksy</th>
+                        <th>Akcje</th>
+                      </tr>
+                    </thead>
+                    <tbody id="numberingTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- EKRAN 4: TABLICE DANYCH (IMPORT XML DO PODZAKŁADKI TABLICA NUMERACJI) -->
+            <div id="screenTables" class="dev-screen">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <div>
+                    <h2 class="sub-heading">Tablice danych (import XML do podzakładki „Tablica numeracji”)</h2>
+                    <div id="dataTablesSummary" class="numbering-summary">Wybierz tablicę docelową i wczytaj plik XML z danymi UKE.</div>
+                  </div>
+                </div>
+
+                <div class="file-import-box" aria-label="Import pliku XML do wybranej tablicy numeracji">
+                  <div class="form-field" style="margin-bottom: 12px;">
+                    <label for="targetTableSelect" class="field-label">Wybierz tablicę numeracji (kategoria i nazwa tablicy)</label>
+                    <select id="targetTableSelect" class="text-input select-input"></select>
+                  </div>
+
+                  <div class="file-import-controls">
+                    <input type="file" id="tableXmlFileInput" class="file-input" accept=".xml,text/xml,application/xml">
+                    <select id="tableXmlImportMode" class="text-input select-input merge-mode-select">
+                      <option value="replace">Zastąp zawartość wybranej tablicy</option>
+                      <option value="append">Dopisz rekordy do wybranej tablicy</option>
+                    </select>
+                    <button type="button" id="importTableXmlBtn" class="submit-btn submit-btn-primary">Importuj plik XML do tablicy</button>
+                    <button type="button" id="clearSelectedTableBtn" class="table-btn delete-btn" style="height: 31px;">Wyczyść wybraną tablicę</button>
+                  </div>
+
+                  <div id="tableXmlImportStatus" class="file-import-status" aria-live="polite"></div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Zestawienie tablic numeracji w bazie">
+                    <thead>
+                      <tr>
+                        <th>Kategoria</th>
+                        <th>Nazwa tablicy</th>
+                        <th>Liczba rekordów</th>
+                        <th>Ostatni plik / aktualizacja</th>
+                        <th>Akcje</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dataTablesOverviewBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- EKRAN 5: BAZA DANYCH (ZARZĄDZANIE I SELEKTYWNE CZYSZCZENIE KOLEKCJI) -->
+            <div id="screenDatabase" class="dev-screen">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <div>
+                    <h2 class="sub-heading">Baza danych Firebase – zarządzanie i czyszczenie</h2>
+                    <div class="numbering-summary">Zaznacz zbiory danych, które chcesz wyczyścić z bazy Firestore. Operacja jest nieodwracalna.</div>
+                  </div>
+                  <div class="numbering-actions-group">
+                    <button type="button" id="refreshDbStatsBtn" class="secondary-btn">Odśwież stan kolekcji</button>
+                    <button type="button" id="selectAllDbCollectionsBtn" class="secondary-btn">Zaznacz wszystkie</button>
+                    <button type="button" id="cleanSelectedDbBtn" class="table-btn delete-btn" style="height: 31px; font-weight: 600;">Wyczyść zaznaczone dane</button>
+                  </div>
+                </div>
+
+                <div id="dbCleanStatus" class="file-import-status" style="margin-bottom: 12px;" aria-live="polite"></div>
+
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Kolekcje w bazie danych Firebase">
+                    <thead>
+                      <tr>
+                        <th style="width: 44px; text-align: center;">
+                          <input type="checkbox" id="dbSelectAllCheckbox" aria-label="Zaznacz wszystkie kolekcje">
+                        </th>
+                        <th>Nazwa zbioru danych</th>
+                        <th>Kolekcja Firestore</th>
+                        <th>Opis zawartości</th>
+                        <th>Liczba rekordów</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dbCollectionsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- EKRAN 6: STATYSTYKI OPERATORÓW -->
+            <div id="screenStats" class="dev-screen">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <div>
+                    <h2 class="sub-heading">Statystyki rekordów według operatora</h2>
+                    <div id="statsSummary" class="numbering-summary">Zlicza operatorów z całej bazy danych (numery, plan numeracji, NRNP oraz tablice).</div>
+                  </div>
+                  <div class="numbering-actions-group">
+                    <select id="statsSourceSelect" class="text-input select-input" style="width: auto; min-width: 230px;" title="Źródło zliczania rekordów">
+                      <option value="all_db">Cała baza (numery + plan + NRNP + tablice)</option>
+                      <option value="combined">Baza numerów + plan numeracji</option>
+                      <option value="phones">Tylko baza z numerami (phoneNumbers)</option>
+                      <option value="plan">Tylko plan numeracji (prefiksy)</option>
+                      <option value="nrnp">Numery rutingowe NRNP (nrnp_numbers)</option>
+                      <option value="tables">Tablice numeracji XML (numberingTablesData)</option>
+                    </select>
+
+                    <div id="statsOperatorMultiWrapper" class="multi-select-wrapper">
+                      <button type="button" id="statsOperatorMultiBtn" class="multi-select-btn" aria-expanded="false" aria-controls="statsOperatorMultiMenu">
+                        <span id="statsOperatorMultiLabel">Operatorzy na wykresie: wszyscy</span>
+                        <span>&#9662;</span>
+                      </button>
+                      <div id="statsOperatorMultiMenu" class="multi-select-menu" role="group" aria-label="Wybór operatorów na wykresie słupkowym">
+                        <div class="multi-select-toolbar">
+                          <span id="statsOperatorSelectedCount" style="font-size: 11px; color: #475569;">Wybrano: 0</span>
+                          <div class="multi-select-quick-actions">
+                            <button type="button" id="selectAllChartOperatorsBtn" class="multi-select-mini-btn">Wszyscy</button>
+                            <button type="button" id="clearChartOperatorsBtn" class="multi-select-mini-btn">Wyczyść</button>
+                          </div>
+                        </div>
+                        <div id="statsOperatorMultiOptions" class="multi-select-options"></div>
+                      </div>
+                    </div>
+
+                    <button type="button" id="refreshStatsBtn" class="secondary-btn">Odśwież statystyki</button>
+                  </div>
+                </div>
+
+                <div class="stats-chart-card">
+                  <canvas id="operatorsChartCanvas" class="stats-chart-canvas" height="300"></canvas>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Zestawienie rekordów dla operatorów">
+                    <thead>
+                      <tr>
+                        <th style="width: 56px;">Kolor</th>
+                        <th>Operator</th>
+                        <th>Liczba rekordów</th>
+                        <th>Udział</th>
+                      </tr>
+                    </thead>
+                    <tbody id="statsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- EKRAN 7: INFORMACJE KONTAKTOWE -->
+            <div id="screenContact" class="dev-screen">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <div>
+                    <h2 class="sub-heading">Informacje kontaktowe (kolekcja <code>contactInfo</code>)</h2>
+                    <div id="contactInfoMeta" class="numbering-summary">Wpisz dane kontaktowe, które mają być zapisane w bazie Firebase.</div>
+                  </div>
+                  <div class="numbering-actions-group">
+                    <button type="button" id="reloadContactInfoBtn" class="secondary-btn">Wczytaj z bazy</button>
+                    <button type="button" id="clearContactInfoBtn" class="table-btn delete-btn" style="height: 31px;">Wyczyść dane</button>
+                  </div>
+                </div>
+
+                <form id="contactInfoForm" novalidate>
+                  <div class="contact-form-grid">
+                    <div class="form-field contact-form-full">
+                      <label for="contactOrgNameInput" class="field-label">Nazwa urzędu / instytucji / podmiotu</label>
+                      <input
+                        type="text"
+                        id="contactOrgNameInput"
+                        class="text-input"
+                        placeholder="np. Urząd Komunikacji Elektronicznej"
+                      >
+                    </div>
+
+                    <div class="form-field">
+                      <label for="contactStreetInput" class="field-label">Ulica i numer</label>
+                      <input
+                        type="text"
+                        id="contactStreetInput"
+                        class="text-input"
+                        placeholder="np. ul. Giełdowa 7/9"
+                      >
+                    </div>
+
+                    <div class="form-field">
+                      <label for="contactCityInput" class="field-label">Kod pocztowy i miejscowość</label>
+                      <input
+                        type="text"
+                        id="contactCityInput"
+                        class="text-input"
+                        placeholder="np. 01-211 Warszawa"
+                      >
+                    </div>
+
+                    <div class="form-field">
+                      <label for="contactPhoneInput" class="field-label">Telefon kontaktowy</label>
+                      <input
+                        type="text"
+                        id="contactPhoneInput"
+                        class="text-input"
+                        placeholder="np. +48 22 534 91 00"
+                      >
+                    </div>
+
+                    <div class="form-field">
+                      <label for="contactEmailInput" class="field-label">Adres e-mail</label>
+                      <input
+                        type="email"
+                        id="contactEmailInput"
+                        class="text-input"
+                        placeholder="np. kontakt@uke.gov.pl"
+                      >
+                    </div>
+
+                    <div class="form-field contact-form-full">
+                      <label for="contactHoursInput" class="field-label">Godziny pracy / przyjmowania interesantów</label>
+                      <input
+                        type="text"
+                        id="contactHoursInput"
+                        class="text-input"
+                        placeholder="np. Poniedziałek – piątek, 8:15 – 16:15"
+                      >
+                    </div>
+
+                    <div class="form-field contact-form-full">
+                      <label for="contactNotesInput" class="field-label">Dodatkowe informacje kontaktowe / uwagi</label>
+                      <textarea
+                        id="contactNotesInput"
+                        class="text-input contact-textarea"
+                        placeholder="Wpisz dodatkowe dane kontaktowe, numery infolinii, skrzynkę ePUAP lub inne informacje..."
+                      ></textarea>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <button type="submit" id="saveContactInfoBtn" class="submit-btn submit-btn-primary">Zapisz informacje kontaktowe</button>
+                    <div id="contactInfoStatus" class="file-import-status" aria-live="polite"></div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- EKRAN 8: KOMUNIKATY (DODAWANIE, EDYCJA, USUWANIE I CZAS WYGAŚNIĘCIA) -->
+            <div id="screenAnnouncements" class="dev-screen">
+              <div class="table-block">
+                <div class="table-block-header">
+                  <div>
+                    <h2 class="sub-heading">Komunikaty serwisu (kolekcja <code>announcements</code>)</h2>
+                    <div id="announcementsAdminSummary" class="numbering-summary">
+                      Publikuj wiele komunikatów widocznych w zakładce „Komunikaty”. Możesz ustawić czas, po którym komunikat automatycznie zniknie, lub pozostawić go bezterminowo.
+                    </div>
+                  </div>
+                  <div class="numbering-actions-group">
+                    <button type="button" id="refreshAnnouncementsBtn" class="secondary-btn">Odśwież listę</button>
+                    <button type="button" id="deleteExpiredAnnouncementsBtn" class="table-btn delete-btn" style="height: 31px;">Usuń wygasłe</button>
+                  </div>
+                </div>
+
+                <!-- FORMULARZ DODAWANIA NOWEGO KOMUNIKATU -->
+                <div class="file-import-box" aria-label="Formularz dodawania nowego komunikatu">
+                  <form id="announcementCreateForm" novalidate>
+                    <div class="contact-form-grid">
+                      <div class="form-field">
+                        <label for="annTitleInput" class="field-label">Tytuł komunikatu <span style="color:#b91c1c;">*</span></label>
+                        <input
+                          type="text"
+                          id="annTitleInput"
+                          class="text-input"
+                          placeholder="np. Planowana przerwa techniczna bazy PLI CBD"
+                        >
+                      </div>
+
+                      <div class="form-field">
+                        <label for="annPrioritySelect" class="field-label">Rodzaj / priorytet komunikatu</label>
+                        <select id="annPrioritySelect" class="text-input select-input">
+                          <option value="info">Informacyjny (standardowy)</option>
+                          <option value="warning">Ważny / Ostrzeżenie</option>
+                          <option value="urgent">Pilny / Awaria techniczna</option>
+                        </select>
+                      </div>
+
+                      <div class="form-field contact-form-full">
+                        <label for="annContentInput" class="field-label">Treść komunikatu <span style="color:#b91c1c;">*</span></label>
+                        <textarea
+                          id="annContentInput"
+                          class="text-input contact-textarea"
+                          placeholder="Wpisz pełną treść komunikatu dla użytkowników serwisu..."
+                        ></textarea>
+                      </div>
+
+                      <div class="form-field contact-form-full">
+                        <label for="annExpiryModeSelect" class="field-label">Czas wyświetlania komunikatu</label>
+                        <div class="ann-duration-row">
+                          <select id="annExpiryModeSelect" class="text-input select-input" style="width: auto; min-width: 260px;">
+                            <option value="permanent">Nie znika (widoczny bezterminowo)</option>
+                            <option value="timed">Znika automatycznie po określonym czasie</option>
+                          </select>
+
+                          <div id="annDurationInputsGroup" class="ann-duration-row" style="display: none;">
+                            <input
+                              type="number"
+                              id="annDurationValueInput"
+                              class="text-input ann-duration-value"
+                              min="1"
+                              max="10000"
+                              value="60"
+                              aria-label="Czas trwania komunikatu"
+                            >
+                            <select id="annDurationUnitSelect" class="text-input select-input ann-duration-unit" aria-label="Jednostka czasu">
+                              <option value="minutes">minut</option>
+                              <option value="hours">godzin</option>
+                              <option value="days">dni</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                      <button type="submit" class="submit-btn submit-btn-primary">Opublikuj komunikat</button>
+                      <div id="announcementAdminStatus" class="file-import-status" aria-live="polite"></div>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- TABELA WSZYSTKICH KOMUNIKATÓW -->
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Lista opublikowanych komunikatów">
+                    <thead>
+                      <tr>
+                        <th>Tytuł i treść</th>
+                        <th>Rodzaj</th>
+                        <th>Status / Wygaśnięcie</th>
+                        <th>Autor i data publikacji</th>
+                        <th>Akcje</th>
+                      </tr>
+                    </thead>
+                    <tbody id="announcementsAdminTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- STOPKA -->
+    <footer>
+      <div class="footer-left">
+        <span>&copy; <span id="currentYear"></span> UKE</span>
+        <span class="footer-sep">|</span>
+        <a href="/uke/" class="footer-auth-link">Powrót do wyszukiwarki</a>
+      </div>
+      <button type="button" id="openCookieBtn" class="cookie-settings-link">Ustawienia plików cookies</button>
+    </footer>
+  </div>
+
+  <!-- PŁYWAJĄCE OKIENKO (MODAL) UKE: DODAWANIE / EDYCJA NUMERU TELEFONU -->
+  <div id="phoneModalOverlay" class="uke-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="phoneModalTitle">
+    <div class="uke-modal">
+      <div class="uke-modal-header">
+        <h3 id="phoneModalTitle" class="uke-modal-title">Dodaj nowy numer telefonu</h3>
+        <button type="button" id="closePhoneModalBtn" class="uke-modal-close" aria-label="Zamknij okienko">&times;</button>
+      </div>
+      <form id="phoneModalForm" class="uke-modal-body" novalidate>
+        <div class="form-field">
+          <label for="modalPhoneInput" class="field-label">Numer telefonu</label>
+          <input
+            type="text"
+            id="modalPhoneInput"
+            class="text-input"
+            maxlength="18"
+            placeholder="Wprowadź 9-cyfrowy numer telefonu"
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="modalOperatorSelect" class="field-label">Wybierz operatora z listy</label>
+          <select id="modalOperatorSelect" class="text-input select-input">
+            <option value="Polkomtel Sp. z o.o. (RPT: 3)|Sieć ruchoma (GSM/LTE/5G)">Polkomtel Sp. z o.o. (RPT: 3)</option>
+            <option value="Orange Polska S.A. (RPT: 1)|Sieć ruchoma">Orange Polska S.A. (RPT: 1)</option>
+            <option value="T-Mobile Polska S.A. (RPT: 2)|Sieć ruchoma">T-Mobile Polska S.A. (RPT: 2)</option>
+            <option value="P4 Sp. z o.o. (RPT: 4)|Sieć ruchoma">P4 Sp. z o.o. (RPT: 4)</option>
+            <option value="Netia S.A. (RPT: 22)|Sieć stacjonarna (strefa numeracyjna)">Netia S.A. (RPT: 22)</option>
+            <option value="Premium Mobile Sp. z o.o. (RPT: 11264)|Operator wirtualny (MVNO)">Premium Mobile Sp. z o.o. (RPT: 11264)</option>
+            <option value="Vectra S.A. (RPT: 214)|Sieć stacjonarna / MVNO">Vectra S.A. (RPT: 214)</option>
+          </select>
+        </div>
+
+        <div id="phoneModalError" class="modal-error"></div>
+
+        <div class="uke-modal-footer">
+          <button type="button" id="cancelPhoneModalBtn" class="secondary-btn">Anuluj</button>
+          <button type="submit" id="savePhoneModalBtn" class="submit-btn submit-btn-primary">Zapisz numer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PŁYWAJĄCE OKIENKO (MODAL) UKE: EDYCJA KONTA -->
+  <div id="accountModalOverlay" class="uke-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="uke-modal">
+      <div class="uke-modal-header">
+        <h3 id="accountModalTitle" class="uke-modal-title">Edycja konta</h3>
+        <button type="button" id="closeAccountModalBtn" class="uke-modal-close" aria-label="Zamknij okienko">&times;</button>
+      </div>
+      <form id="accountModalForm" class="uke-modal-body" novalidate>
+        <div class="form-field">
+          <label for="editAccountLoginInput" class="field-label">Login</label>
+          <input type="text" id="editAccountLoginInput" class="text-input" placeholder="Wpisz login">
+        </div>
+
+        <div class="form-field">
+          <label for="editAccountFullNameInput" class="field-label">Imię i nazwisko <span style="color:#b91c1c;">*</span></label>
+          <input type="text" id="editAccountFullNameInput" class="text-input" placeholder="Wpisz imię i nazwisko">
+        </div>
+
+        <div class="form-field">
+          <label for="editAccountRoleSelect" class="field-label">Rola w systemie</label>
+          <select id="editAccountRoleSelect" class="text-input select-input">
+            <option value="Obywatel">Obywatel</option>
+            <option value="Urzędnik">Urzędnik</option>
+            <option value="Administrator">Administrator</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="editAccountStatusSelect" class="field-label">Status potwierdzenia konta</label>
+          <select id="editAccountStatusSelect" class="text-input select-input">
+            <option value="pending">Oczekuje na potwierdzenie</option>
+            <option value="approved">Potwierdzone (aktywne)</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="editAccountPasswordInput" class="field-label">Hasło</label>
+          <div class="password-input-row">
+            <input type="password" id="editAccountPasswordInput" class="text-input" placeholder="Wpisz hasło">
+            <button type="button" id="toggleEditPasswordBtn" class="secondary-btn toggle-pw-btn" aria-pressed="false">Pokaż</button>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="editAccountPhoneInput" class="field-label">Numer telefonu (opcjonalnie)</label>
+          <input type="text" id="editAccountPhoneInput" class="text-input" maxlength="18" placeholder="Wprowadź numer telefonu (opcjonalnie)">
+        </div>
+
+        <div id="accountModalError" class="modal-error"></div>
+
+        <div class="uke-modal-footer">
+          <button type="button" id="cancelAccountModalBtn" class="secondary-btn">Anuluj</button>
+          <button type="submit" class="submit-btn submit-btn-primary">Zapisz zmiany</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PŁYWAJĄCE OKIENKO (MODAL) UKE: DODAWANIE / EDYCJA PLANU NUMERACJI -->
+  <div id="planModalOverlay" class="uke-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+    <div class="uke-modal">
+      <div class="uke-modal-header">
+        <h3 id="planModalTitle" class="uke-modal-title">Dodaj plan numeracji</h3>
+        <button type="button" id="closePlanModalBtn" class="uke-modal-close" aria-label="Zamknij okienko">&times;</button>
+      </div>
+      <form id="planModalForm" class="uke-modal-body" novalidate>
+        <div class="form-field">
+          <label for="planOperatorSelect" class="field-label">Wybierz operatora z listy</label>
+          <select id="planOperatorSelect" class="text-input select-input">
+            <option value="Polkomtel Sp. z o.o. (RPT: 3)|Sieć ruchoma (GSM/LTE/5G)">Polkomtel Sp. z o.o. (RPT: 3)</option>
+            <option value="Orange Polska S.A. (RPT: 1)|Sieć ruchoma">Orange Polska S.A. (RPT: 1)</option>
+            <option value="T-Mobile Polska S.A. (RPT: 2)|Sieć ruchoma">T-Mobile Polska S.A. (RPT: 2)</option>
+            <option value="P4 Sp. z o.o. (RPT: 4)|Sieć ruchoma">P4 Sp. z o.o. (RPT: 4)</option>
+            <option value="Netia S.A. (RPT: 22)|Sieć stacjonarna (strefa numeracyjna)">Netia S.A. (RPT: 22)</option>
+            <option value="Premium Mobile Sp. z o.o. (RPT: 11264)|Operator wirtualny (MVNO)">Premium Mobile Sp. z o.o. (RPT: 11264)</option>
+            <option value="Vectra S.A. (RPT: 214)|Sieć stacjonarna / MVNO">Vectra S.A. (RPT: 214)</option>
+            <option value="__CUSTOM__|Sieć ruchoma">Inny operator (wpisz ręcznie)</option>
+          </select>
+        </div>
+
+        <div id="customOperatorGroup" class="form-field" style="display: none;">
+          <label for="planOperatorInput" class="field-label">Nazwa własnego operatora</label>
+          <input type="text" id="planOperatorInput" class="text-input" placeholder="np. Operator XYZ Sp. z o.o. (RPT: 99)">
+        </div>
+
+        <div class="form-field">
+          <label for="planTypeInput" class="field-label">Rodzaj sieci</label>
+          <input type="text" id="planTypeInput" class="text-input" placeholder="np. Sieć ruchoma">
+        </div>
+
+        <div class="form-field">
+          <label for="planPrefixesInput" class="field-label">Prefiksy (oddzielone przecinkiem lub spacją)</label>
+          <input type="text" id="planPrefixesInput" class="text-input" placeholder="np. 601, 603, 785, 887">
+        </div>
+
+        <div id="planModalError" class="modal-error"></div>
+
+        <div class="uke-modal-footer">
+          <button type="button" id="cancelPlanModalBtn" class="secondary-btn">Anuluj</button>
+          <button type="submit" class="submit-btn submit-btn-primary">Zapisz plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PŁYWAJĄCE OKIENKO (MODAL) UKE: EDYCJA KOMUNIKATU -->
+  <div id="announcementModalOverlay" class="uke-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="announcementModalTitle">
+    <div class="uke-modal" style="max-width: 520px;">
+      <div class="uke-modal-header">
+        <h3 id="announcementModalTitle" class="uke-modal-title">Edycja komunikatu</h3>
+        <button type="button" id="closeAnnouncementModalBtn" class="uke-modal-close" aria-label="Zamknij okienko">&times;</button>
+      </div>
+      <form id="announcementModalForm" class="uke-modal-body" novalidate>
+        <div class="form-field">
+          <label for="editAnnTitleInput" class="field-label">Tytuł komunikatu <span style="color:#b91c1c;">*</span></label>
+          <input type="text" id="editAnnTitleInput" class="text-input" placeholder="Tytuł komunikatu">
+        </div>
+
+        <div class="form-field">
+          <label for="editAnnPrioritySelect" class="field-label">Rodzaj / priorytet komunikatu</label>
+          <select id="editAnnPrioritySelect" class="text-input select-input">
+            <option value="info">Informacyjny (standardowy)</option>
+            <option value="warning">Ważny / Ostrzeżenie</option>
+            <option value="urgent">Pilny / Awaria techniczna</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="editAnnContentInput" class="field-label">Treść komunikatu <span style="color:#b91c1c;">*</span></label>
+          <textarea id="editAnnContentInput" class="text-input contact-textarea" placeholder="Treść komunikatu"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="editAnnExpiryModeSelect" class="field-label">Czas wyświetlania komunikatu</label>
+          <select id="editAnnExpiryModeSelect" class="text-input select-input">
+            <option value="permanent">Nie znika (widoczny bezterminowo)</option>
+            <option value="timed">Znika automatycznie po określonym czasie (od teraz)</option>
+          </select>
+        </div>
+
+        <div id="editAnnDurationGroup" class="ann-duration-row" style="display: none;">
+          <input
+            type="number"
+            id="editAnnDurationValueInput"
+            class="text-input ann-duration-value"
+            min="1"
+            max="10000"
+            value="60"
+          >
+          <select id="editAnnDurationUnitSelect" class="text-input select-input ann-duration-unit">
+            <option value="minutes">minut</option>
+            <option value="hours">godzin</option>
+            <option value="days">dni</option>
+          </select>
+        </div>
+
+        <div id="announcementModalError" class="modal-error"></div>
+
+        <div class="uke-modal-footer">
+          <button type="button" id="cancelAnnouncementModalBtn" class="secondary-btn">Anuluj</button>
+          <button type="submit" class="submit-btn submit-btn-primary">Zapisz zmiany</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BANER PLIKÓW COOKIES -->
+  <div id="cookieBanner" class="cookie-banner" role="region" aria-label="Informacja o plikach cookies">
+    <div class="cookie-inner">
+      <div class="cookie-title">Informacja o plikach cookies</div>
+      <p class="cookie-desc">
+        Serwis Urzędu Komunikacji Elektronicznej wykorzystuje pliki cookies w celu zapewnienia prawidłowego działania wyszukiwarki numerów, zapamiętania preferencji użytkownika oraz prowadzenia anonimowych statystyk odwiedzin.
+      </p>
+
+      <div id="cookieDetails" class="cookie-details">
+        <label class="cookie-option">
+          <input type="checkbox" checked disabled>
+          <span><strong>Niezbędne (techniczne)</strong> – konieczne do prawidłowego wyświetlania strony i działania formularza wyszukiwania (zawsze aktywne).</span>
+        </label>
+        <label class="cookie-option">
+          <input type="checkbox" id="cookieAnalytics">
+          <span><strong>Analityczne i statystyczne</strong> – pomagają nam analizować obciążenie wyszukiwarki PLI CBD oraz poprawiać jej wydajność.</span>
+        </label>
+      </div>
+
+      <div class="cookie-actions">
+        <button type="button" id="cookieAcceptAllBtn" class="cookie-btn cookie-btn-primary">Akceptuję wszystkie</button>
+        <button type="button" id="cookieEssentialBtn" class="cookie-btn cookie-btn-secondary">Tylko niezbędne</button>
+        <button type="button" id="saveCustomBtn" class="cookie-btn cookie-btn-secondary" style="display: none;">Zapisz wybrane</button>
+        <button type="button" id="cookieDetailsToggleBtn" class="cookie-btn cookie-btn-link">Ustawienia szczegółowe</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      deleteDoc,
+      writeBatch
+    } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDb_vhwUibPrC9GnXt9zIiE_kQq0BQSCew',
+      authDomain: 'uke-gov.firebaseapp.com',
+      projectId: 'uke-gov',
+      storageBucket: 'uke-gov.firebasestorage.app',
+      messagingSenderId: '933965002530',
+      appId: '1:933965002530:web:af0944d455973c232e977b'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const DEFAULT_PAGE_TITLE = 'Logowanie i rejestracja (deweloperzy) - Urząd Komunikacji Elektronicznej';
+    const LOGGED_IN_PAGE_TITLE = 'Panel Developera';
+
+    function syncDocumentTitle(isLoggedIn) {
+      document.title = isLoggedIn ? LOGGED_IN_PAGE_TITLE : DEFAULT_PAGE_TITLE;
+    }
+
+    const NUMBERING_TABLE_DEFINITIONS = [
+      {
+        id: 'pstn',
+        category: 'Stacjonarne publiczne sieci telekomunikacyjne',
+        title: 'Tablica Zagospodarowania Numeracji abonenckiej dla stacjonarnej publicznej sieci telekomunikacyjnej PSTN'
+      },
+      {
+        id: 'plmn',
+        category: 'Ruchome (komórkowe) publiczne sieci telekomunikacyjne',
+        title: 'Tablica Zagospodarowania Numeracji abonenckiej dla ruchomej publicznej sieci telekomunikacyjnej PLMN'
+      },
+      {
+        id: 'mnc',
+        category: 'Ruchome (komórkowe) publiczne sieci telekomunikacyjne',
+        title: 'Tablica Zagospodarowania kodów sieci ruchomej MNC'
+      },
+      {
+        id: 'ndsi',
+        category: 'Sieci teleinformatyczne (Internet)',
+        title: 'Tablica Zagospodarowania Numeracji dostępu do sieci teleinformatycznych NDSI'
+      },
+      {
+        id: 'aus',
+        category: 'Numery abonenckich usług specjalnych (AUS)',
+        title: 'Tablica Zagospodarowania Numeracji abonenckich usług specjalnych AUS (5D)'
+      },
+      {
+        id: 'hesc',
+        category: 'Numeracja abonenckich usług specjalnych oraz zharmonizowanych usług o walorze społecznym',
+        title: 'Tablice numeracji HESC z zakresu 116 i 118'
+      },
+      {
+        id: 'in',
+        category: 'Sieci inteligentne (70, 80)',
+        title: 'Tablica Zagospodarowania Numeracji dostępu do usług sieci inteligentnych IN'
+      },
+      {
+        id: 'nds',
+        category: 'Sieci operatorów usług międzystrefowych i międzynarodowych oraz połączeń z sieci stacjonarnej do sieci komórkowej',
+        title: 'Tablica Zagospodarowania Numeracji dostępu do sieci NDS'
+      },
+      {
+        id: 'ispc',
+        category: 'Sieci operatorów usług międzystrefowych i międzynarodowych oraz połączeń z sieci stacjonarnej do sieci komórkowej',
+        title: 'Tablica Zagospodarowania Numeracji Międzynarodowych Punktów Sygnalizacyjnych ISPC'
+      },
+      {
+        id: 'nspc',
+        category: 'Sieci operatorów usług międzystrefowych i międzynarodowych oraz połączeń z sieci stacjonarnej do sieci komórkowej',
+        title: 'Tablica Zagospodarowania Numeracji Krajowych Punktów Sygnalizacyjnych NSPC'
+      },
+      {
+        id: 'voip',
+        category: 'Usługi wykorzystujące technologię IP',
+        title: 'Tablica Zagospodarowania Numeracji niegeograficznej (o wyróżniku sieci WST AB=39) dla świadczenia usług telefonii wykorzystującej pakietową transmisję danych w technologii IP (VoIP)'
+      },
+      {
+        id: 'nrnp',
+        category: 'Numery rutingowe',
+        title: 'Tablica Zagospodarowania numerów rutingowych NR NP'
+      },
+      {
+        id: 'm2m',
+        category: 'Ruchome (komórkowe) publiczne sieci telekomunikacyjne',
+        title: 'Tablica Zagospodarowania Numeracji maszyna - maszyna'
+      },
+      {
+        id: 'orvc',
+        category: 'Wykaz numerów',
+        title: 'Wykaz numerów przeznaczonych wyłącznie do odbierania połączeń głosowych'
+      }
+    ];
+
+    const DB_CLEANABLE_COLLECTIONS = [
+      {
+        id: 'phoneNumbers',
+        label: 'Baza z numerami telefonów',
+        description: 'Indywidualne numery telefonów dodane ręcznie lub przy rejestracji kont.'
+      },
+      {
+        id: 'numberingPlan',
+        label: 'Plan numeracji w bazie',
+        description: 'Reguły prefiksów operatorów używane przez wyszukiwarkę dostawcy usług.'
+      },
+      {
+        id: 'numberingPlanFiles',
+        label: 'Historia przesłanych plików planu numeracji',
+        description: 'Metadane oraz rejestr ostatnio zaimportowanych plików planu numeracji.'
+      },
+      {
+        id: 'nrnp_numbers',
+        label: 'Numery rutingowe NRNP (wyszukiwarka)',
+        description: 'Zaimportowane kody rutingu NRNP dla wyszukiwarki na stronie głównej.'
+      },
+      {
+        id: 'nrnp_imports',
+        label: 'Metadane importu NRNP',
+        description: 'Informacje o dacie i źródle ostatniego importu NRNP.'
+      },
+      {
+        id: 'numberingTablesData',
+        label: 'Tablice numeracji (dane podzakładki)',
+        description: 'Zaimportowane tabele XML dla podzakładki „Tablica numeracji”.'
+      },
+      {
+        id: 'numberingTablesMeta',
+        label: 'Metadane tablic numeracji',
+        description: 'Informacje o plikach i liczbie rekordów w poszczególnych tablicach.'
+      },
+      {
+        id: 'contactInfo',
+        label: 'Informacje kontaktowe',
+        description: 'Dane kontaktowe zapisane w zakładce „Inf. kontaktowe” panelu developera.'
+      },
+      {
+        id: 'announcements',
+        label: 'Komunikaty serwisu',
+        description: 'Wszystkie opublikowane komunikaty (bezterminowe oraz z czasem wygaśnięcia).'
+      },
+      {
+        id: 'developers',
+        label: 'Konta użytkowników i deweloperów (uwaga!)',
+        description: 'Wszystkie konta w systemie (po usunięciu nastąpi wylogowanie).'
+      }
+    ];
+
+    const SPARK_CACHE_PREFIX = 'uke_spark_cache_v1_';
+
+    function invalidateSparkCache(keys = []) {
+      try {
+        if (!Array.isArray(keys) || keys.length === 0) {
+          for (let i = sessionStorage.length - 1; i >= 0; i--) {
+            const k = sessionStorage.key(i);
+            if (k && k.startsWith(SPARK_CACHE_PREFIX)) {
+              sessionStorage.removeItem(k);
+            }
+          }
+          return;
+        }
+        for (const key of keys) {
+          sessionStorage.removeItem(SPARK_CACHE_PREFIX + key);
+        }
+      } catch (e) {
+        // Ignoruj błędy sessionStorage
+      }
+    }
+
+    const ROLES = Object.freeze({
+      ADMIN: 'Administrator',
+      OFFICIAL: 'Urzędnik',
+      CITIZEN: 'Obywatel'
+    });
+
+    function normalizeRole(rawRole) {
+      const val = String(rawRole || '').trim().toLowerCase();
+      if (val === 'administrator' || val === 'admin') return ROLES.ADMIN;
+      if (val === 'urzędnik' || val === 'urzednik' || val === 'official') return ROLES.OFFICIAL;
+      return ROLES.CITIZEN;
+    }
+
+    function isAccountApproved(acc) {
+      if (!acc) return false;
+      if (typeof acc.approved === 'boolean') return acc.approved;
+      if (String(acc.status || '').toLowerCase() === 'approved') return true;
+      return false;
+    }
+
+    function canConfirmAccounts(role) {
+      return role === ROLES.ADMIN || role === ROLES.OFFICIAL;
+    }
+
+    function getRoleBadgeClass(role) {
+      if (role === ROLES.ADMIN) return 'role-badge role-admin';
+      if (role === ROLES.OFFICIAL) return 'role-badge role-official';
+      return 'role-badge role-citizen';
+    }
+
+    function normalizeFullName(raw) {
+      return String(raw || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function isValidFullName(raw) {
+      const cleaned = normalizeFullName(raw);
+      if (cleaned.length < 3) return false;
+      const parts = cleaned.split(' ').filter(Boolean);
+      return parts.length >= 2 && parts.every((p) => p.length >= 2);
+    }
+
+    function getAccountFullName(acc) {
+      if (!acc) return '';
+      return normalizeFullName(acc.fullName || acc.name || acc.displayName || '');
+    }
+
+    function getActiveAuthorName(sessionObj, accountsList = []) {
+      const fromSession = normalizeFullName(sessionObj?.fullName || sessionObj?.displayName || '');
+      if (fromSession) return fromSession;
+      if (sessionObj?.id) {
+        const match = accountsList.find((a) => a.id === sessionObj.id);
+        const fromAcc = getAccountFullName(match);
+        if (fromAcc) return fromAcc;
+      }
+      return String(sessionObj?.login || 'deweloper').trim();
+    }
+
+    function parseValidTimestamp(rawValue) {
+      if (!rawValue) return null;
+      if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
+        return rawValue > 0 ? rawValue : null;
+      }
+      if (typeof rawValue === 'object' && typeof rawValue.toDate === 'function') {
+        const d = rawValue.toDate();
+        const ts = d instanceof Date ? d.getTime() : NaN;
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+      if (rawValue instanceof Date) {
+        const ts = rawValue.getTime();
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+      const str = String(rawValue).trim();
+      if (!str) return null;
+
+      const plMatch = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:,?\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (plMatch) {
+        const day = Number(plMatch[1]);
+        const month = Number(plMatch[2]) - 1;
+        const year = Number(plMatch[3]);
+        const hour = Number(plMatch[4] || 0);
+        const min = Number(plMatch[5] || 0);
+        const sec = Number(plMatch[6] || 0);
+        const dt = new Date(year, month, day, hour, min, sec);
+        const ts = dt.getTime();
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+
+      const parsed = Date.parse(str);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function formatDateTimePl(ts) {
+      if (!ts) return '';
+      return new Date(ts).toLocaleString('pl-PL', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function computeExpiresAtIso(mode, amount, unit) {
+      if (mode !== 'timed') return null;
+      const num = Math.max(1, Number(amount) || 1);
+      const multipliers = {
+        minutes: 60 * 1000,
+        hours: 60 * 60 * 1000,
+        days: 24 * 60 * 60 * 1000
+      };
+      const ms = num * (multipliers[unit] || multipliers.minutes);
+      return new Date(Date.now() + ms).toISOString();
+    }
+
+    function isAnnouncementExpired(ann, nowMs = Date.now()) {
+      if (!ann || ann.persistent !== false) return false;
+      const expTs = parseValidTimestamp(ann.expiresAt);
+      if (!expTs) return false;
+      return nowMs >= expTs;
+    }
+
+    function getAnnouncementPriorityMeta(priority) {
+      const p = String(priority || 'info').toLowerCase();
+      if (p === 'urgent') return { label: 'Pilny', badgeClass: 'ann-priority-badge ann-priority-urgent' };
+      if (p === 'warning') return { label: 'Ważny', badgeClass: 'ann-priority-badge ann-priority-warning' };
+      return { label: 'Informacyjny', badgeClass: 'ann-priority-badge ann-priority-info' };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+      const toggleDevSidebarSubmenuBtn = document.getElementById('toggleDevSidebarSubmenuBtn');
+      const devSidebarSubmenu = document.getElementById('devSidebarSubmenu');
+      if (toggleDevSidebarSubmenuBtn && devSidebarSubmenu) {
+        toggleDevSidebarSubmenuBtn.addEventListener('click', () => {
+          const isOpen = devSidebarSubmenu.classList.toggle('open');
+          toggleDevSidebarSubmenuBtn.classList.toggle('expanded', isOpen);
+          toggleDevSidebarSubmenuBtn.setAttribute('aria-expanded', String(isOpen));
+          toggleDevSidebarSubmenuBtn.innerHTML = isOpen ? '&#9662;' : '&#9656;';
+        });
+      }
+
+      // ================= COOKIES =================
+      const COOKIE_STORAGE_KEY = 'uke_cookie_consent_v1';
+      const cookieBanner = document.getElementById('cookieBanner');
+      const cookieDetails = document.getElementById('cookieDetails');
+      const cookieAnalytics = document.getElementById('cookieAnalytics');
+      const saveCustomBtn = document.getElementById('saveCustomBtn');
+
+      function initCookieBanner() {
+        const savedConsent = localStorage.getItem(COOKIE_STORAGE_KEY);
+        if (!savedConsent) {
+          cookieBanner.classList.add('visible');
+        } else {
+          try {
+            cookieAnalytics.checked = Boolean(JSON.parse(savedConsent).analytics);
+          } catch (e) {
+            cookieBanner.classList.add('visible');
+          }
+        }
+      }
+
+      function saveCookies(mode) {
+        let analytics = false;
+        if (mode === 'all') {
+          analytics = true;
+          cookieAnalytics.checked = true;
+        } else if (mode === 'custom') {
+          analytics = cookieAnalytics.checked;
+        } else {
+          cookieAnalytics.checked = false;
+        }
+        localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify({ essential: true, analytics, timestamp: new Date().toISOString() }));
+        cookieBanner.classList.remove('visible');
+      }
+
+      document.getElementById('cookieAcceptAllBtn').addEventListener('click', () => saveCookies('all'));
+      document.getElementById('cookieEssentialBtn').addEventListener('click', () => saveCookies('essential'));
+      saveCustomBtn.addEventListener('click', () => saveCookies('custom'));
+      document.getElementById('cookieDetailsToggleBtn').addEventListener('click', () => {
+        const isOpen = cookieDetails.classList.toggle('open');
+        saveCustomBtn.style.display = isOpen ? 'inline-block' : 'none';
+      });
+      document.getElementById('openCookieBtn').addEventListener('click', () => cookieBanner.classList.add('visible'));
+      initCookieBanner();
+
+      // ================= BAZA FIRESTORE =================
+      const SESSION_KEY = 'uke_dev_session_v1';
+      const REMEMBER_KEY = 'uke_remember_login_v1';
+
+      let cachedAccounts = [];
+      let cachedPhones = {};
+      let cachedNumberingPlan = [];
+      let cachedPlanFiles = [];
+      let cachedTablesMeta = {};
+      let cachedDbCounts = {};
+      let cachedNrnpStats = [];
+      let cachedTablesRowsStats = null;
+      let cachedContactInfo = null;
+      let cachedAnnouncements = [];
+
+      async function fetchAccountsFromFirestore() {
+        const accSnap = await getDocs(collection(db, 'developers'));
+        const list = [];
+        accSnap.forEach((d) => {
+          const data = d.data();
+          const role = normalizeRole(data.role);
+          const approved = isAccountApproved(data);
+          const fullName = getAccountFullName(data);
+          list.push({
+            id: data.id || d.id,
+            ...data,
+            fullName,
+            role,
+            approved,
+            status: approved ? 'approved' : 'pending'
+          });
+        });
+        cachedAccounts = list;
+        return list;
+      }
+
+      async function fetchPhonesFromFirestore() {
+        const phSnap = await getDocs(collection(db, 'phoneNumbers'));
+        const map = {};
+        phSnap.forEach((d) => {
+          const data = d.data();
+          const key = data.phoneNumber || d.id;
+          map[key] = { ...data, phoneNumber: key };
+        });
+        cachedPhones = map;
+        return map;
+      }
+
+      async function fetchNumberingPlanFromFirestore() {
+        const planSnap = await getDocs(collection(db, 'numberingPlan'));
+        const list = [];
+        planSnap.forEach((d) => {
+          const data = d.data();
+          list.push({
+            id: data.id || d.id,
+            operator: data.operator || '',
+            type: data.type || 'Sieć ruchoma',
+            prefixes: Array.isArray(data.prefixes) ? data.prefixes : [],
+            updatedAt: data.updatedAt || ''
+          });
+        });
+        cachedNumberingPlan = list;
+        return list;
+      }
+
+      async function fetchPlanFilesFromFirestore() {
+        const filesSnap = await getDocs(collection(db, 'numberingPlanFiles'));
+        const list = [];
+        filesSnap.forEach((d) => {
+          const data = d.data();
+          list.push({ id: data.id || d.id, ...data });
+        });
+        list.sort((a, b) => (parseValidTimestamp(b.uploadedAt) || 0) - (parseValidTimestamp(a.uploadedAt) || 0));
+        cachedPlanFiles = list;
+        return list;
+      }
+
+      async function fetchTablesMetaFromFirestore() {
+        const metaSnap = await getDocs(collection(db, 'numberingTablesMeta'));
+        const map = {};
+        metaSnap.forEach((d) => {
+          map[d.id] = { id: d.id, ...d.data() };
+        });
+        cachedTablesMeta = map;
+        return map;
+      }
+
+      async function fetchAnnouncementsFromFirestore() {
+        const annSnap = await getDocs(collection(db, 'announcements'));
+        const list = [];
+        annSnap.forEach((d) => {
+          const data = d.data() || {};
+          list.push({
+            id: data.id || d.id,
+            ...data
+          });
+        });
+        list.sort((a, b) => (parseValidTimestamp(b.createdAt) || 0) - (parseValidTimestamp(a.createdAt) || 0));
+        cachedAnnouncements = list;
+        return list;
+      }
+
+      async function saveAnnouncementToFirestore(entry) {
+        await setDoc(doc(db, 'announcements', entry.id), entry, { merge: true });
+        invalidateSparkCache(['public_announcements']);
+      }
+
+      async function deleteAnnouncementFromFirestore(annId) {
+        await deleteDoc(doc(db, 'announcements', annId));
+        invalidateSparkCache(['public_announcements']);
+      }
+
+      async function fetchContactInfoFromFirestore() {
+        const snap = await getDoc(doc(db, 'contactInfo', 'main'));
+        if (snap.exists()) {
+          cachedContactInfo = { id: snap.id, ...snap.data() };
+          return cachedContactInfo;
+        }
+        const allSnap = await getDocs(collection(db, 'contactInfo'));
+        if (!allSnap.empty) {
+          const firstDoc = allSnap.docs[0];
+          cachedContactInfo = { id: firstDoc.id, ...firstDoc.data() };
+          return cachedContactInfo;
+        }
+        cachedContactInfo = null;
+        return null;
+      }
+
+      async function resolveLatestUpdateInfo(contactDoc = null) {
+        let bestTs = 0;
+        let bestAuthor = '';
+        let bestSource = 'contactInfo';
+
+        const considerCandidate = (rawTs, rawAuthor, sourceName) => {
+          const ts = parseValidTimestamp(rawTs);
+          if (!ts) return;
+          if (ts >= bestTs) {
+            bestTs = ts;
+            const cleanAuthor = normalizeFullName(rawAuthor || '');
+            if (cleanAuthor) {
+              bestAuthor = cleanAuthor;
+            }
+            bestSource = sourceName;
+          }
+        };
+
+        const cDoc = contactDoc !== undefined ? contactDoc : cachedContactInfo;
+        if (cDoc) {
+          considerCandidate(
+            cDoc.updatedAt,
+            cDoc.updatedByName || cDoc.fullName || cDoc.updatedBy || '',
+            'contactInfo'
+          );
+        }
+
+        const safeGetDocs = async (colName) => {
+          try {
+            return await getDocs(collection(db, colName));
+          } catch (e) {
+            return null;
+          }
+        };
+
+        const [
+          tablesMetaSnap,
+          planFilesSnap,
+          nrnpImportsSnap,
+          planSnap,
+          phonesSnap
+        ] = await Promise.all([
+          safeGetDocs('numberingTablesMeta'),
+          safeGetDocs('numberingPlanFiles'),
+          safeGetDocs('nrnp_imports'),
+          safeGetDocs('numberingPlan'),
+          safeGetDocs('phoneNumbers')
+        ]);
+
+        if (tablesMetaSnap) {
+          tablesMetaSnap.forEach((d) => {
+            const data = d.data() || {};
+            considerCandidate(data.updatedAt, data.uploadedBy || data.updatedByName || '', 'numberingTablesMeta');
+          });
+        }
+
+        if (planFilesSnap) {
+          planFilesSnap.forEach((d) => {
+            const data = d.data() || {};
+            considerCandidate(data.uploadedAt, data.uploadedBy || data.updatedByName || '', 'numberingPlanFiles');
+          });
+        }
+
+        if (nrnpImportsSnap) {
+          nrnpImportsSnap.forEach((d) => {
+            const data = d.data() || {};
+            considerCandidate(data.importedAt || data.updatedAt, data.uploadedBy || '', 'nrnp_imports');
+          });
+        }
+
+        if (planSnap) {
+          planSnap.forEach((d) => {
+            const data = d.data() || {};
+            considerCandidate(data.updatedAt, data.updatedByName || data.updatedBy || '', 'numberingPlan');
+          });
+        }
+
+        if (phonesSnap) {
+          phonesSnap.forEach((d) => {
+            const data = d.data() || {};
+            considerCandidate(data.updatedAt, data.addedBy || data.updatedByName || '', 'phoneNumbers');
+          });
+        }
+
+        if (!bestTs) {
+          return {
+            hasTimestamp: false,
+            timestamp: null,
+            isoDate: '',
+            formattedDateTime: '',
+            author: normalizeFullName(cDoc?.updatedByName || cDoc?.fullName || cDoc?.updatedBy || ''),
+            source: bestSource
+          };
+        }
+
+        return {
+          hasTimestamp: true,
+          timestamp: bestTs,
+          isoDate: new Date(bestTs).toISOString(),
+          formattedDateTime: formatDateTimePl(bestTs),
+          author: bestAuthor,
+          source: bestSource
+        };
+      }
+
+      async function saveContactInfoToFirestore(payload) {
+        await setDoc(doc(db, 'contactInfo', 'main'), payload, { merge: true });
+        cachedContactInfo = { id: 'main', ...payload };
+      }
+
+      async function deleteContactInfoFromFirestore() {
+        await deleteDoc(doc(db, 'contactInfo', 'main'));
+        cachedContactInfo = null;
+      }
+
+      window.ukeGetContactInfo = async function ukeGetContactInfo() {
+        const info = cachedContactInfo || (await fetchContactInfoFromFirestore());
+        const latest = await resolveLatestUpdateInfo(info);
+        return {
+          ...(info || {}),
+          latestUpdate: latest,
+          resolvedUpdatedAt: latest.hasTimestamp ? latest.isoDate : (info?.updatedAt || ''),
+          resolvedFormattedDateTime: latest.formattedDateTime,
+          resolvedAuthor: latest.author || normalizeFullName(info?.updatedByName || info?.fullName || info?.updatedBy || '')
+        };
+      };
+
+      window.ukeGetLatestUpdateInfo = async function ukeGetLatestUpdateInfo() {
+        const info = cachedContactInfo || (await fetchContactInfoFromFirestore());
+        return resolveLatestUpdateInfo(info);
+      };
+
+      async function savePlanFileRecordInFirestore(fileRecord) {
+        await setDoc(doc(db, 'numberingPlanFiles', fileRecord.id), fileRecord);
+        invalidateSparkCache(['latest_db_date']);
+      }
+
+      async function deleteAllPlanFilesFromFirestore() {
+        const filesSnap = await getDocs(collection(db, 'numberingPlanFiles'));
+        const docs = filesSnap.docs;
+        const BATCH_LIMIT = 450;
+        for (let i = 0; i < docs.length; i += BATCH_LIMIT) {
+          const batch = writeBatch(db);
+          docs.slice(i, i + BATCH_LIMIT).forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+        cachedPlanFiles = [];
+        invalidateSparkCache(['latest_db_date']);
+      }
+
+      async function createAccountInFirestore(account) {
+        await setDoc(doc(db, 'developers', account.id), account);
+      }
+
+      async function updateAccountInFirestore(account) {
+        await setDoc(doc(db, 'developers', account.id), account, { merge: true });
+      }
+
+      async function deleteAccountFromFirestore(accountId) {
+        await deleteDoc(doc(db, 'developers', accountId));
+      }
+
+      async function savePhoneInFirestore(phoneEntry, oldPhoneNumber = null) {
+        if (oldPhoneNumber && oldPhoneNumber !== phoneEntry.phoneNumber) {
+          await deleteDoc(doc(db, 'phoneNumbers', oldPhoneNumber));
+          invalidateSparkCache([`phone_${oldPhoneNumber}`]);
+        }
+        await setDoc(doc(db, 'phoneNumbers', phoneEntry.phoneNumber), phoneEntry, { merge: true });
+        invalidateSparkCache([`phone_${phoneEntry.phoneNumber}`]);
+      }
+
+      async function deletePhoneFromFirestore(phoneNumber) {
+        await deleteDoc(doc(db, 'phoneNumbers', phoneNumber));
+        invalidateSparkCache([`phone_${phoneNumber}`]);
+      }
+
+      async function savePlanInFirestore(planEntry) {
+        await setDoc(doc(db, 'numberingPlan', planEntry.id), planEntry, { merge: true });
+        invalidateSparkCache(['numbering_plan_rules']);
+      }
+
+      async function deletePlanFromFirestore(planId) {
+        await deleteDoc(doc(db, 'numberingPlan', planId));
+        invalidateSparkCache(['numbering_plan_rules']);
+      }
+
+      function getXmlTagText(parent, selector) {
+        if (!parent) return '';
+        const el = parent.querySelector(selector);
+        return el && el.textContent ? el.textContent.trim() : '';
+      }
+
+      function isNrnpXmlDocument(xmlDoc) {
+        return xmlDoc.querySelectorAll('numbers > nrnp, nrnp').length > 0;
+      }
+
+      function parseNrnpRecords(xmlDoc) {
+        const headerTitle = getXmlTagText(xmlDoc, 'header > title');
+        const headerDate = getXmlTagText(xmlDoc, 'header > date');
+        const nodes = Array.from(xmlDoc.querySelectorAll('numbers > nrnp, nrnp'));
+
+        const records = nodes
+          .map((node) => {
+            const routingNumber = getXmlTagText(node, 'routingNumber');
+            const areaRaw = getXmlTagText(node, 'area');
+            const areaCodes = areaRaw
+              ? areaRaw.split(',').map((s) => s.trim()).filter(Boolean)
+              : [];
+
+            return {
+              routingNumber,
+              routingTypeName: getXmlTagText(node, 'routingTypeName'),
+              zone: {
+                name: getXmlTagText(node, 'zone > name'),
+                symbol: getXmlTagText(node, 'zone > symbol')
+              },
+              provider: {
+                id: getXmlTagText(node, 'provider > ID'),
+                name: getXmlTagText(node, 'provider > name')
+              },
+              area: areaRaw,
+              areaCodes,
+              modifyDate: getXmlTagText(node, 'modifyDate')
+            };
+          })
+          .filter((r) => Boolean(r.routingNumber));
+
+        return { headerTitle, headerDate, records };
+      }
+
+      async function saveNrnpBatchToFirestore(nrnpData, fileName, uploadedBy) {
+        const BATCH_LIMIT = 450;
+        const records = nrnpData.records;
+
+        await setDoc(doc(db, 'nrnp_imports', 'latest'), {
+          fileName,
+          headerTitle: nrnpData.headerTitle || '',
+          headerDate: nrnpData.headerDate || '',
+          totalCount: records.length,
+          uploadedBy: uploadedBy || 'deweloper',
+          importedAt: new Date().toISOString()
+        }, { merge: true });
+
+        for (let i = 0; i < records.length; i += BATCH_LIMIT) {
+          const batch = writeBatch(db);
+          const chunk = records.slice(i, i + BATCH_LIMIT);
+
+          for (const item of chunk) {
+            const ref = doc(collection(db, 'nrnp_numbers'), item.routingNumber);
+            batch.set(ref, {
+              ...item,
+              sourceFile: fileName,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+          }
+
+          await batch.commit();
+          numberingFileStatus.innerHTML = `<span class="result-info">Zapisywanie rekordów NRNP do Firebase: ${Math.min(i + BATCH_LIMIT, records.length)} / ${records.length}...</span>`;
+        }
+
+        cachedNrnpStats = [];
+        invalidateSparkCache(['latest_db_date']);
+      }
+
+      function parseUniversalXmlForTable(xmlDoc) {
+        const headerTitle = getXmlTagText(xmlDoc, 'header > title');
+        const headerDate = getXmlTagText(xmlDoc, 'header > date');
+        const numbersRoot = xmlDoc.querySelector('numbers');
+        let itemNodes = [];
+
+        if (numbersRoot) {
+          itemNodes = Array.from(numbersRoot.children);
+        } else {
+          const allCandidates = Array.from(xmlDoc.documentElement.children).filter(
+            (el) => el.tagName.toLowerCase() !== 'header'
+          );
+          if (allCandidates.length === 1 && allCandidates[0].children.length > 0) {
+            itemNodes = Array.from(allCandidates[0].children);
+          } else {
+            itemNodes = allCandidates;
+          }
+        }
+
+        if (itemNodes.length === 0) {
+          throw new Error('Nie znaleziono rekordów danych w pliku XML.');
+        }
+
+        const firstTag = itemNodes[0].tagName.toLowerCase();
+
+        if (firstTag === 'orvc') {
+          const columns = ['Numer telefonu', 'Data dodania', 'Data usunięcia'];
+          const rows = itemNodes.map((n) => ({
+            'Numer telefonu': getXmlTagText(n, 'phoneNumber'),
+            'Data dodania': getXmlTagText(n, 'dateAdded'),
+            'Data usunięcia': getXmlTagText(n, 'dateDeletion') || '—'
+          })).filter((r) => r['Numer telefonu']);
+          return { headerTitle, headerDate, columns, rows };
+        }
+
+        if (firstTag === 'm2m') {
+          const columns = ['Zakres numeracji', 'ID podmiotu', 'Podmiot / Rezerwa', 'Data modyfikacji'];
+          const rows = itemNodes.map((n) => ({
+            'Zakres numeracji': getXmlTagText(n, 'range'),
+            'ID podmiotu': getXmlTagText(n, 'provider > ID') || '—',
+            'Podmiot / Rezerwa': getXmlTagText(n, 'provider > name') || '—',
+            'Data modyfikacji': getXmlTagText(n, 'modifyDate') || '—'
+          })).filter((r) => r['Zakres numeracji']);
+          return { headerTitle, headerDate, columns, rows };
+        }
+
+        if (firstTag === 'nrnp') {
+          const columns = ['Numer rutingowy', 'Rodzaj rutingu', 'Strefa (Symbol)', 'ID operatora', 'Operator', 'Obszar / WSN', 'Data modyfikacji'];
+          const rows = itemNodes.map((n) => {
+            const zName = getXmlTagText(n, 'zone > name');
+            const zSym = getXmlTagText(n, 'zone > symbol');
+            const zoneCombined = zName ? (zSym ? `${zName} (${zSym})` : zName) : (zSym || '—');
+            return {
+              'Numer rutingowy': getXmlTagText(n, 'routingNumber'),
+              'Rodzaj rutingu': getXmlTagText(n, 'routingTypeName') || '—',
+              'Strefa (Symbol)': zoneCombined,
+              'ID operatora': getXmlTagText(n, 'provider > ID') || '—',
+              'Operator': getXmlTagText(n, 'provider > name') || '—',
+              'Obszar / WSN': getXmlTagText(n, 'area') || '—',
+              'Data modyfikacji': getXmlTagText(n, 'modifyDate') || '—'
+            };
+          }).filter((r) => r['Numer rutingowy']);
+          return { headerTitle, headerDate, columns, rows };
+        }
+
+        const KNOWN_LABELS = {
+          range: 'Zakres numeracji',
+          number: 'Numer / Kod',
+          code: 'Kod',
+          routingnumber: 'Numer rutingowy',
+          routingtypename: 'Rodzaj rutingu',
+          phonenumber: 'Numer telefonu',
+          mncnetwork: 'Sieć MNC',
+          service: 'Usługa',
+          servicename: 'Nazwa usługi',
+          description: 'Opis',
+          area: 'Obszar',
+          dateadded: 'Data dodania',
+          datedeletion: 'Data usunięcia',
+          modifydate: 'Data modyfikacji',
+          'provider.id': 'ID podmiotu',
+          'provider.name': 'Podmiot / Operator',
+          'zone.name': 'Strefa',
+          'zone.symbol': 'Symbol strefy',
+          'zone.ab': 'Wyróżnik AB'
+        };
+
+        const columnKeys = [];
+        const rawRows = itemNodes.map((node) => {
+          const obj = {};
+          const walk = (el, prefix = '') => {
+            const children = Array.from(el.children);
+            if (children.length === 0) {
+              const key = prefix ? `${prefix}.${el.tagName}` : el.tagName;
+              const val = (el.textContent || '').trim();
+              obj[key] = val;
+              if (!columnKeys.includes(key)) columnKeys.push(key);
+            } else {
+              children.forEach((ch) => walk(ch, prefix ? `${prefix}.${el.tagName}` : el.tagName));
+            }
+          };
+          Array.from(node.children).forEach((ch) => walk(ch, ''));
+          return obj;
+        }).filter((r) => Object.keys(r).length > 0);
+
+        const columns = columnKeys.map((k) => KNOWN_LABELS[k.toLowerCase()] || k);
+        const rows = rawRows.map((r) => {
+          const mapped = {};
+          columnKeys.forEach((k, idx) => {
+            mapped[columns[idx]] = r[k] || '—';
+          });
+          return mapped;
+        });
+
+        return { headerTitle, headerDate, columns, rows };
+      }
+
+      async function saveNumberingTableToFirestore(tableDef, parsedXml, fileName, mode, uploadedBy) {
+        const CHUNK_SIZE = 350;
+        const existingDocsSnap = await getDocs(collection(db, 'numberingTablesData'));
+        const existingForTable = existingDocsSnap.docs
+          .filter((d) => d.data()?.tableId === tableDef.id)
+          .sort((a, b) => (a.data()?.chunkIndex || 0) - (b.data()?.chunkIndex || 0));
+
+        let combinedRows = parsedXml.rows;
+        let columns = parsedXml.columns;
+
+        if (mode === 'append' && existingForTable.length > 0) {
+          const prevRows = existingForTable.flatMap((d) => Array.isArray(d.data()?.rows) ? d.data().rows : []);
+          const prevCols = existingForTable[0].data()?.columns;
+          if (Array.isArray(prevCols) && prevCols.length > 0) {
+            columns = [...new Set([...prevCols, ...parsedXml.columns])];
+          }
+          combinedRows = [...prevRows, ...parsedXml.rows];
+        }
+
+        if (existingForTable.length > 0) {
+          const delBatch = writeBatch(db);
+          existingForTable.forEach((d) => delBatch.delete(d.ref));
+          await delBatch.commit();
+        }
+
+        const totalChunks = Math.max(1, Math.ceil(combinedRows.length / CHUNK_SIZE));
+        for (let i = 0; i < totalChunks; i++) {
+          const chunkRows = combinedRows.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+          const chunkDocId = `${tableDef.id}_chunk_${i}`;
+          await setDoc(doc(db, 'numberingTablesData', chunkDocId), {
+            tableId: tableDef.id,
+            category: tableDef.category,
+            title: tableDef.title,
+            chunkIndex: i,
+            totalChunks,
+            columns,
+            rows: chunkRows,
+            updatedAt: new Date().toISOString()
+          });
+        }
+
+        await setDoc(doc(db, 'numberingTablesMeta', tableDef.id), {
+          tableId: tableDef.id,
+          category: tableDef.category,
+          title: tableDef.title,
+          rowsCount: combinedRows.length,
+          columns,
+          lastFileName: fileName,
+          headerTitle: parsedXml.headerTitle || '',
+          headerDate: parsedXml.headerDate || '',
+          uploadedBy: uploadedBy || 'deweloper',
+          updatedAt: new Date().toISOString()
+        });
+
+        cachedTablesRowsStats = null;
+        invalidateSparkCache(['numbering_tables_all']);
+      }
+
+      async function deleteSingleNumberingTableFromFirestore(tableId) {
+        const snap = await getDocs(collection(db, 'numberingTablesData'));
+        const matching = snap.docs.filter((d) => d.data()?.tableId === tableId);
+        if (matching.length > 0) {
+          const batch = writeBatch(db);
+          matching.forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+        await deleteDoc(doc(db, 'numberingTablesMeta', tableId));
+        cachedTablesRowsStats = null;
+        invalidateSparkCache(['numbering_tables_all']);
+      }
+
+      function readSession() {
+        try {
+          const fromLocal = localStorage.getItem(SESSION_KEY);
+          if (fromLocal) return JSON.parse(fromLocal);
+          const fromSession = sessionStorage.getItem(SESSION_KEY);
+          return fromSession ? JSON.parse(fromSession) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeSession(sessionData, remember) {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        if (!sessionData) return;
+        if (remember) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        } else {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionData));
+        }
+      }
+
+      function clearSession() {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+
+      function normalizePhone(raw) {
+        let cleaned = (raw || '').trim().replace(/[\s\-().]/g, '');
+        if (cleaned.startsWith('+48')) cleaned = cleaned.slice(3);
+        else if (cleaned.startsWith('0048')) cleaned = cleaned.slice(4);
+        return cleaned;
+      }
+
+      function expandSingleToken(token) {
+        const cleaned = String(token || '').trim();
+        if (!cleaned) return [];
+
+        const parenMatch = cleaned.match(/^([^(]*)\(([^)]+)\)(.*)$/);
+        if (parenMatch) {
+          const prefix = parenMatch[1];
+          const inner = parenMatch[2];
+          const suffix = parenMatch[3];
+          const parts = inner.split(',').map((s) => s.trim()).filter(Boolean);
+          const expandedParts = [];
+
+          for (const part of parts) {
+            const rangeMatch = part.match(/^(\d+)\s*-\s*(\d+)$/);
+            if (rangeMatch) {
+              const start = Number(rangeMatch[1]);
+              const end = Number(rangeMatch[2]);
+              const padWidth = rangeMatch[1].length === rangeMatch[2].length ? rangeMatch[1].length : 0;
+              if (!Number.isNaN(start) && !Number.isNaN(end) && end >= start && (end - start) <= 1000) {
+                for (let n = start; n <= end; n++) {
+                  expandedParts.push(padWidth > 0 ? String(n).padStart(padWidth, '0') : String(n));
+                }
+              }
+            } else {
+              expandedParts.push(part);
+            }
+          }
+
+          return expandedParts.flatMap((p) => expandSingleToken(`${prefix}${p}${suffix}`));
+        }
+
+        const dashMatch = cleaned.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (dashMatch) {
+          const start = Number(dashMatch[1]);
+          const end = Number(dashMatch[2]);
+          const padWidth = dashMatch[1].length === dashMatch[2].length ? dashMatch[1].length : 0;
+          if (!Number.isNaN(start) && !Number.isNaN(end) && end >= start && (end - start) <= 1000) {
+            const out = [];
+            for (let n = start; n <= end; n++) {
+              out.push(padWidth > 0 ? String(n).padStart(padWidth, '0') : String(n));
+            }
+            return out;
+          }
+        }
+
+        return [cleaned];
+      }
+
+      function splitRespectingParens(rawText) {
+        const items = [];
+        let buf = '';
+        let depth = 0;
+
+        for (const ch of String(rawText || '')) {
+          if (ch === '(') depth++;
+          else if (ch === ')') depth = Math.max(0, depth - 1);
+
+          if ((ch === ',' || ch === ';' || /\s/.test(ch)) && depth === 0) {
+            if (buf.trim()) items.push(buf.trim());
+            buf = '';
+          } else {
+            buf += ch;
+          }
+        }
+        if (buf.trim()) items.push(buf.trim());
+        return items;
+      }
+
+      function parsePrefixesInput(rawText) {
+        const tokens = splitRespectingParens(rawText);
+        const expanded = tokens.flatMap((t) => expandSingleToken(t));
+        const valid = expanded
+          .map((p) => p.trim())
+          .filter((p) => /^\d{2,8}$/.test(p));
+        return [...new Set(valid)];
+      }
+
+      function parseNumberingFileContent(fileName, content) {
+        const lowerName = (fileName || '').toLowerCase();
+        const trimmed = String(content || '').trim();
+        if (!trimmed) {
+          throw new Error('Plik jest pusty.');
+        }
+
+        const grouped = new Map();
+        const addGroupPrefixes = (operator, type, rawPrefixes) => {
+          const opName = String(operator || '').trim();
+          const netType = String(type || 'Sieć ruchoma').trim() || 'Sieć ruchoma';
+          const prefixes = Array.isArray(rawPrefixes)
+            ? [...new Set(rawPrefixes.flatMap((p) => parsePrefixesInput(p)))]
+            : parsePrefixesInput(rawPrefixes);
+
+          if (!opName || prefixes.length === 0) return;
+
+          const key = `${opName.toLowerCase()}||${netType.toLowerCase()}`;
+          if (!grouped.has(key)) {
+            grouped.set(key, {
+              operator: opName,
+              type: netType,
+              prefixes: []
+            });
+          }
+          const existing = grouped.get(key);
+          for (const pref of prefixes) {
+            if (!existing.prefixes.includes(pref)) {
+              existing.prefixes.push(pref);
+            }
+          }
+        };
+
+        if (lowerName.endsWith('.json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          const parsed = JSON.parse(trimmed);
+          const rows = Array.isArray(parsed)
+            ? parsed
+            : Array.isArray(parsed.numberingPlan)
+              ? parsed.numberingPlan
+              : Array.isArray(parsed.items)
+                ? parsed.items
+                : [];
+
+          rows.forEach((row) => {
+            addGroupPrefixes(
+              row.operator || row.provider || row.name,
+              row.type || row.networkType || row.category || 'Sieć ruchoma',
+              row.prefixes || row.range || row.number || ''
+            );
+          });
+        } else if (lowerName.endsWith('.xml') || trimmed.startsWith('<?xml') || trimmed.startsWith('<numbers')) {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(trimmed, 'text/xml');
+          if (doc.querySelector('parsererror')) {
+            throw new Error('Niepoprawna struktura pliku XML.');
+          }
+          const getTxt = (el, sel) => el.querySelector(sel)?.textContent?.trim() || '';
+
+          doc.querySelectorAll('plmn, m2m, pstn, mnc').forEach((node) => {
+            const tag = node.tagName.toLowerCase();
+            const providerId = getTxt(node, 'provider > ID');
+            const providerName = getTxt(node, 'provider > name');
+            const operator = providerName
+              ? (providerId ? `${providerName} (RPT: ${providerId})` : providerName)
+              : '';
+
+            let netType = 'Sieć ruchoma';
+            if (tag === 'm2m') netType = 'Sieć M2M';
+            else if (tag === 'pstn') {
+              const zoneName = getTxt(node, 'zone > name');
+              const zoneAb = getTxt(node, 'zone > ab');
+              netType = zoneName
+                ? `Sieć stacjonarna (${[zoneAb, zoneName].filter(Boolean).join(' ')})`
+                : 'Sieć stacjonarna (strefa numeracyjna)';
+            } else if (tag === 'mnc') {
+              const mncNet = getTxt(node, 'mncNetwork');
+              netType = mncNet ? `Kod MNC (${mncNet})` : 'Kod MNC';
+            }
+
+            const rawRange = tag === 'mnc' ? getTxt(node, 'number') : getTxt(node, 'range');
+            addGroupPrefixes(operator, netType, rawRange);
+          });
+        } else {
+          const lines = trimmed
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter((line) => line && !line.startsWith('#'));
+
+          lines.forEach((line, idx) => {
+            const delimiter = line.includes(';') ? ';' : (line.includes('\t') ? '\t' : null);
+            let cols = [];
+
+            if (delimiter) {
+              cols = line.split(delimiter).map((c) => c.replace(/^["']|["']$/g, '').trim());
+            } else {
+              cols = line.split(/,(?![^(]*\))/).map((c) => c.replace(/^["']|["']$/g, '').trim());
+            }
+
+            if (idx === 0 && cols.length >= 2 && /^(operator|dostawca)$/i.test(cols[0])) {
+              return;
+            }
+
+            if (cols.length >= 3) {
+              const operator = cols[0];
+              const type = cols[1] || 'Sieć ruchoma';
+              const rawPrefs = cols.slice(2).join(',');
+              addGroupPrefixes(operator, type, rawPrefs);
+            } else if (cols.length === 2) {
+              addGroupPrefixes(cols[0], 'Sieć ruchoma', cols[1]);
+            }
+          });
+        }
+
+        const result = Array.from(grouped.values());
+        if (result.length === 0) {
+          throw new Error('Nie znaleziono poprawnych wpisów planu numeracji (operatora i prefiksów) w pliku.');
+        }
+        return result;
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text == null ? '' : String(text);
+        return div.innerHTML;
+      }
+
+      // ================= ELEMENTY UI =================
+      const authTabs = document.getElementById('authTabs');
+      const authModeBanner = document.getElementById('authModeBanner');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+      const authForm = document.getElementById('authForm');
+      const fullNameFieldGroup = document.getElementById('fullNameFieldGroup');
+      const fullNameInput = document.getElementById('fullNameInput');
+      const loginInput = document.getElementById('loginInput');
+      const passwordInput = document.getElementById('passwordInput');
+      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+      const phoneFieldGroup = document.getElementById('phoneFieldGroup');
+      const accountPhoneInput = document.getElementById('accountPhoneInput');
+      const rememberRow = document.getElementById('rememberRow');
+      const rememberUkeBtn = document.getElementById('rememberUkeBtn');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+      const authMessage = document.getElementById('authMessage');
+
+      const devDashboard = document.getElementById('devDashboard');
+      const activeUserLogin = document.getElementById('activeUserLogin');
+      const activeUserRoleBadge = document.getElementById('activeUserRoleBadge');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const screenTabs = document.querySelectorAll('.dev-screen-tab');
+      const screenPhones = document.getElementById('screenPhones');
+      const screenAccounts = document.getElementById('screenAccounts');
+      const screenNumbering = document.getElementById('screenNumbering');
+      const screenTables = document.getElementById('screenTables');
+      const screenDatabase = document.getElementById('screenDatabase');
+      const screenStats = document.getElementById('screenStats');
+      const screenContact = document.getElementById('screenContact');
+      const screenAnnouncements = document.getElementById('screenAnnouncements');
+
+      const announcementCreateForm = document.getElementById('announcementCreateForm');
+      const annTitleInput = document.getElementById('annTitleInput');
+      const annPrioritySelect = document.getElementById('annPrioritySelect');
+      const annContentInput = document.getElementById('annContentInput');
+      const annExpiryModeSelect = document.getElementById('annExpiryModeSelect');
+      const annDurationInputsGroup = document.getElementById('annDurationInputsGroup');
+      const annDurationValueInput = document.getElementById('annDurationValueInput');
+      const annDurationUnitSelect = document.getElementById('annDurationUnitSelect');
+      const announcementAdminStatus = document.getElementById('announcementAdminStatus');
+      const announcementsAdminTableBody = document.getElementById('announcementsAdminTableBody');
+      const refreshAnnouncementsBtn = document.getElementById('refreshAnnouncementsBtn');
+      const deleteExpiredAnnouncementsBtn = document.getElementById('deleteExpiredAnnouncementsBtn');
+
+      const announcementModalOverlay = document.getElementById('announcementModalOverlay');
+      const announcementModalForm = document.getElementById('announcementModalForm');
+      const editAnnTitleInput = document.getElementById('editAnnTitleInput');
+      const editAnnPrioritySelect = document.getElementById('editAnnPrioritySelect');
+      const editAnnContentInput = document.getElementById('editAnnContentInput');
+      const editAnnExpiryModeSelect = document.getElementById('editAnnExpiryModeSelect');
+      const editAnnDurationGroup = document.getElementById('editAnnDurationGroup');
+      const editAnnDurationValueInput = document.getElementById('editAnnDurationValueInput');
+      const editAnnDurationUnitSelect = document.getElementById('editAnnDurationUnitSelect');
+      const announcementModalError = document.getElementById('announcementModalError');
+
+      const contactInfoForm = document.getElementById('contactInfoForm');
+      const contactOrgNameInput = document.getElementById('contactOrgNameInput');
+      const contactStreetInput = document.getElementById('contactStreetInput');
+      const contactCityInput = document.getElementById('contactCityInput');
+      const contactPhoneInput = document.getElementById('contactPhoneInput');
+      const contactEmailInput = document.getElementById('contactEmailInput');
+      const contactHoursInput = document.getElementById('contactHoursInput');
+      const contactNotesInput = document.getElementById('contactNotesInput');
+      const contactInfoMeta = document.getElementById('contactInfoMeta');
+      const contactInfoStatus = document.getElementById('contactInfoStatus');
+      const reloadContactInfoBtn = document.getElementById('reloadContactInfoBtn');
+      const clearContactInfoBtn = document.getElementById('clearContactInfoBtn');
+
+      const phonesTableBody = document.getElementById('phonesTableBody');
+      const accountsTableBody = document.getElementById('accountsTableBody');
+      const numberingTableBody = document.getElementById('numberingTableBody');
+      const numberingSummary = document.getElementById('numberingSummary');
+      const numberingFileInput = document.getElementById('numberingFileInput');
+      const numberingMergeMode = document.getElementById('numberingMergeMode');
+      const importNumberingFileBtn = document.getElementById('importNumberingFileBtn');
+      const numberingFileStatus = document.getElementById('numberingFileStatus');
+      const uploadedFilesList = document.getElementById('uploadedFilesList');
+      const clearUploadedFilesHistoryBtn = document.getElementById('clearUploadedFilesHistoryBtn');
+      const numberingSearchInput = document.getElementById('numberingSearchInput');
+      const clearNumberingFilterBtn = document.getElementById('clearNumberingFilterBtn');
+
+      const targetTableSelect = document.getElementById('targetTableSelect');
+      const tableXmlFileInput = document.getElementById('tableXmlFileInput');
+      const tableXmlImportMode = document.getElementById('tableXmlImportMode');
+      const importTableXmlBtn = document.getElementById('importTableXmlBtn');
+      const clearSelectedTableBtn = document.getElementById('clearSelectedTableBtn');
+      const tableXmlImportStatus = document.getElementById('tableXmlImportStatus');
+      const dataTablesOverviewBody = document.getElementById('dataTablesOverviewBody');
+
+      const dbCollectionsTableBody = document.getElementById('dbCollectionsTableBody');
+      const dbSelectAllCheckbox = document.getElementById('dbSelectAllCheckbox');
+      const selectAllDbCollectionsBtn = document.getElementById('selectAllDbCollectionsBtn');
+      const refreshDbStatsBtn = document.getElementById('refreshDbStatsBtn');
+      const cleanSelectedDbBtn = document.getElementById('cleanSelectedDbBtn');
+      const dbCleanStatus = document.getElementById('dbCleanStatus');
+
+      const statsSourceSelect = document.getElementById('statsSourceSelect');
+      const statsOperatorMultiWrapper = document.getElementById('statsOperatorMultiWrapper');
+      const statsOperatorMultiBtn = document.getElementById('statsOperatorMultiBtn');
+      const statsOperatorMultiMenu = document.getElementById('statsOperatorMultiMenu');
+      const statsOperatorMultiLabel = document.getElementById('statsOperatorMultiLabel');
+      const statsOperatorSelectedCount = document.getElementById('statsOperatorSelectedCount');
+      const statsOperatorMultiOptions = document.getElementById('statsOperatorMultiOptions');
+      const selectAllChartOperatorsBtn = document.getElementById('selectAllChartOperatorsBtn');
+      const clearChartOperatorsBtn = document.getElementById('clearChartOperatorsBtn');
+      const refreshStatsBtn = document.getElementById('refreshStatsBtn');
+      const statsSummary = document.getElementById('statsSummary');
+      const statsTableBody = document.getElementById('statsTableBody');
+      const operatorsChartCanvas = document.getElementById('operatorsChartCanvas');
+
+      const phoneModalOverlay = document.getElementById('phoneModalOverlay');
+      const phoneModalTitle = document.getElementById('phoneModalTitle');
+      const phoneModalForm = document.getElementById('phoneModalForm');
+      const modalPhoneInput = document.getElementById('modalPhoneInput');
+      const modalOperatorSelect = document.getElementById('modalOperatorSelect');
+      const phoneModalError = document.getElementById('phoneModalError');
+
+      const accountModalOverlay = document.getElementById('accountModalOverlay');
+      const accountModalForm = document.getElementById('accountModalForm');
+      const editAccountLoginInput = document.getElementById('editAccountLoginInput');
+      const editAccountFullNameInput = document.getElementById('editAccountFullNameInput');
+      const editAccountRoleSelect = document.getElementById('editAccountRoleSelect');
+      const editAccountStatusSelect = document.getElementById('editAccountStatusSelect');
+      const editAccountPasswordInput = document.getElementById('editAccountPasswordInput');
+      const toggleEditPasswordBtn = document.getElementById('toggleEditPasswordBtn');
+      const editAccountPhoneInput = document.getElementById('editAccountPhoneInput');
+      const accountModalError = document.getElementById('accountModalError');
+
+      const planModalOverlay = document.getElementById('planModalOverlay');
+      const planModalTitle = document.getElementById('planModalTitle');
+      const planModalForm = document.getElementById('planModalForm');
+      const planOperatorSelect = document.getElementById('planOperatorSelect');
+      const customOperatorGroup = document.getElementById('customOperatorGroup');
+      const planOperatorInput = document.getElementById('planOperatorInput');
+      const planTypeInput = document.getElementById('planTypeInput');
+      const planPrefixesInput = document.getElementById('planPrefixesInput');
+      const planModalError = document.getElementById('planModalError');
+
+      let mode = 'login';
+      let currentScreen = 'phones';
+      let rememberLogin = localStorage.getItem(REMEMBER_KEY) === '1';
+      let activeSession = null;
+      let editingPhoneKey = null;
+      let editingAccountId = null;
+      let editingPlanId = null;
+      let editingAnnouncementId = null;
+      let cachedStatsItems = [];
+      let selectedChartOperators = new Set();
+      let hasInitializedChartSelection = false;
+
+      function populateTargetTableSelect() {
+        targetTableSelect.innerHTML = '';
+        NUMBERING_TABLE_DEFINITIONS.forEach((def) => {
+          const opt = document.createElement('option');
+          opt.value = def.id;
+          opt.textContent = `[${def.category}] — ${def.title}`;
+          targetTableSelect.appendChild(opt);
+        });
+      }
+
+      populateTargetTableSelect();
+
+      // ================= ZARZĄDZANIE KOMUNIKATAMI W PANELU =================
+      if (annExpiryModeSelect && annDurationInputsGroup) {
+        annExpiryModeSelect.addEventListener('change', () => {
+          annDurationInputsGroup.style.display = annExpiryModeSelect.value === 'timed' ? 'flex' : 'none';
+        });
+      }
+
+      if (editAnnExpiryModeSelect && editAnnDurationGroup) {
+        editAnnExpiryModeSelect.addEventListener('change', () => {
+          editAnnDurationGroup.style.display = editAnnExpiryModeSelect.value === 'timed' ? 'flex' : 'none';
+        });
+      }
+
+      function renderAnnouncementsAdminTable() {
+        if (!announcementsAdminTableBody) return;
+        const nowMs = Date.now();
+
+        if (!cachedAnnouncements || cachedAnnouncements.length === 0) {
+          announcementsAdminTableBody.innerHTML = '<tr><td colspan="5" class="empty-cell">Brak opublikowanych komunikatów. Dodaj pierwszy komunikat powyżej.</td></tr>';
+          return;
+        }
+
+        announcementsAdminTableBody.innerHTML = '';
+        cachedAnnouncements.forEach((ann) => {
+          const prio = getAnnouncementPriorityMeta(ann.priority);
+          const expired = isAnnouncementExpired(ann, nowMs);
+          const expTs = parseValidTimestamp(ann.expiresAt);
+          const createdTs = parseValidTimestamp(ann.createdAt);
+          const authorLabel = normalizeFullName(ann.authorName || ann.createdBy || '');
+
+          let statusHtml = '';
+          if (ann.persistent !== false || !expTs) {
+            statusHtml = '<span class="status-badge status-approved">Nie znika (bezterminowy)</span>';
+          } else if (expired) {
+            statusHtml = `<span class="status-badge status-expired">Wygasł (${escapeHtml(formatDateTimePl(expTs))})</span>`;
+          } else {
+            statusHtml = `<span class="status-badge status-pending">Aktywny · znika: ${escapeHtml(formatDateTimePl(expTs))}</span>`;
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <strong>${escapeHtml(ann.title || 'Komunikat')}</strong>
+              <div style="font-size: 12.5px; color: #4a4a4a; margin-top: 4px; white-space: pre-line;">${escapeHtml(ann.content || '')}</div>
+            </td>
+            <td><span class="${prio.badgeClass}">${escapeHtml(prio.label)}</span></td>
+            <td>${statusHtml}</td>
+            <td style="font-size: 12.5px;">
+              ${authorLabel ? `<strong>${escapeHtml(authorLabel)}</strong><br>` : ''}
+              <span style="color:#666666;">${createdTs ? escapeHtml(formatDateTimePl(createdTs)) : '—'}</span>
+            </td>
+            <td class="actions-cell">
+              <button type="button" class="table-btn edit-ann-btn" data-id="${escapeHtml(ann.id)}">Edytuj</button>
+              <button type="button" class="table-btn delete-btn del-ann-btn" data-id="${escapeHtml(ann.id)}">Usuń</button>
+            </td>
+          `;
+          announcementsAdminTableBody.appendChild(tr);
+        });
+
+        announcementsAdminTableBody.querySelectorAll('.edit-ann-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openAnnouncementModal(btn.getAttribute('data-id')));
+        });
+
+        announcementsAdminTableBody.querySelectorAll('.del-ann-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            try {
+              await deleteAnnouncementFromFirestore(id);
+              await fetchAnnouncementsFromFirestore();
+              renderAnnouncementsAdminTable();
+              announcementAdminStatus.innerHTML = '<span class="result-info">Usunięto komunikat z bazy danych.</span>';
+            } catch (err) {
+              announcementAdminStatus.innerHTML = `<span class="result-error">Błąd usuwania komunikatu: ${escapeHtml(err.message || err)}</span>`;
+            }
+          });
+        });
+      }
+
+      async function loadAndRenderAnnouncementsAdmin(showStatus = false) {
+        try {
+          await fetchAnnouncementsFromFirestore();
+          renderAnnouncementsAdminTable();
+          if (showStatus) {
+            announcementAdminStatus.innerHTML = '<span class="result-info">Odświeżono listę komunikatów.</span>';
+          }
+        } catch (err) {
+          announcementAdminStatus.innerHTML = `<span class="result-error">Błąd odczytu komunikatów: ${escapeHtml(err.message || err)}</span>`;
+        }
+      }
+
+      if (announcementCreateForm) {
+        announcementCreateForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const title = annTitleInput.value.trim();
+          const content = annContentInput.value.trim();
+          const priority = annPrioritySelect.value || 'info';
+          const expiryMode = annExpiryModeSelect.value;
+
+          if (!title || !content) {
+            announcementAdminStatus.innerHTML = '<span class="result-error">Podaj tytuł oraz treść komunikatu.</span>';
+            return;
+          }
+
+          const durationValue = Math.max(1, Number(annDurationValueInput.value) || 60);
+          const durationUnit = annDurationUnitSelect.value || 'minutes';
+          const expiresAt = computeExpiresAtIso(expiryMode, durationValue, durationUnit);
+          const authorFullName = getActiveAuthorName(activeSession, cachedAccounts);
+          const nowIso = new Date().toISOString();
+
+          const entry = {
+            id: 'ann_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            title,
+            content,
+            priority,
+            persistent: expiryMode !== 'timed',
+            durationValue: expiryMode === 'timed' ? durationValue : null,
+            durationUnit: expiryMode === 'timed' ? durationUnit : null,
+            expiresAt,
+            authorName: authorFullName,
+            createdBy: activeSession ? activeSession.login : 'deweloper',
+            createdAt: nowIso,
+            updatedAt: nowIso
+          };
+
+          try {
+            announcementAdminStatus.innerHTML = '<span class="result-info">Publikowanie komunikatu...</span>';
+            await saveAnnouncementToFirestore(entry);
+            await fetchAnnouncementsFromFirestore();
+            renderAnnouncementsAdminTable();
+            announcementCreateForm.reset();
+            annDurationInputsGroup.style.display = 'none';
+            announcementAdminStatus.innerHTML = `<span class="result-info">Opublikowano komunikat <strong>${escapeHtml(title)}</strong>.</span>`;
+          } catch (err) {
+            announcementAdminStatus.innerHTML = `<span class="result-error">Błąd publikacji komunikatu: ${escapeHtml(err.message || err)}</span>`;
+          }
+        });
+      }
+
+      function openAnnouncementModal(annId) {
+        const ann = cachedAnnouncements.find((a) => a.id === annId);
+        if (!ann) return;
+
+        editingAnnouncementId = annId;
+        announcementModalError.textContent = '';
+        editAnnTitleInput.value = ann.title || '';
+        editAnnPrioritySelect.value = ann.priority || 'info';
+        editAnnContentInput.value = ann.content || '';
+
+        const isTimed = ann.persistent === false && Boolean(ann.expiresAt);
+        editAnnExpiryModeSelect.value = isTimed ? 'timed' : 'permanent';
+        editAnnDurationGroup.style.display = isTimed ? 'flex' : 'none';
+        editAnnDurationValueInput.value = ann.durationValue || 60;
+        editAnnDurationUnitSelect.value = ann.durationUnit || 'minutes';
+
+        announcementModalOverlay.classList.add('open');
+        editAnnTitleInput.focus();
+      }
+
+      function closeAnnouncementModal() {
+        announcementModalOverlay.classList.remove('open');
+        editingAnnouncementId = null;
+        announcementModalError.textContent = '';
+      }
+
+      document.getElementById('closeAnnouncementModalBtn').addEventListener('click', closeAnnouncementModal);
+      document.getElementById('cancelAnnouncementModalBtn').addEventListener('click', closeAnnouncementModal);
+
+      announcementModalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const existing = cachedAnnouncements.find((a) => a.id === editingAnnouncementId);
+        if (!existing) return;
+
+        const nextTitle = editAnnTitleInput.value.trim();
+        const nextContent = editAnnContentInput.value.trim();
+        const nextPriority = editAnnPrioritySelect.value || 'info';
+        const nextExpiryMode = editAnnExpiryModeSelect.value;
+
+        if (!nextTitle || !nextContent) {
+          announcementModalError.textContent = 'Tytuł oraz treść komunikatu nie mogą być puste.';
+          return;
+        }
+
+        const durationValue = Math.max(1, Number(editAnnDurationValueInput.value) || 60);
+        const durationUnit = editAnnDurationUnitSelect.value || 'minutes';
+        const nextExpiresAt = computeExpiresAtIso(nextExpiryMode, durationValue, durationUnit);
+
+        const updatedEntry = {
+          ...existing,
+          title: nextTitle,
+          content: nextContent,
+          priority: nextPriority,
+          persistent: nextExpiryMode !== 'timed',
+          durationValue: nextExpiryMode === 'timed' ? durationValue : null,
+          durationUnit: nextExpiryMode === 'timed' ? durationUnit : null,
+          expiresAt: nextExpiresAt,
+          updatedByName: getActiveAuthorName(activeSession, cachedAccounts),
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          await saveAnnouncementToFirestore(updatedEntry);
+          await fetchAnnouncementsFromFirestore();
+          renderAnnouncementsAdminTable();
+          closeAnnouncementModal();
+          announcementAdminStatus.innerHTML = `<span class="result-info">Zaktualizowano komunikat <strong>${escapeHtml(nextTitle)}</strong>.</span>`;
+        } catch (err) {
+          announcementModalError.textContent = `Błąd zapisu zmian: ${err.message || err}`;
+        }
+      });
+
+      if (refreshAnnouncementsBtn) {
+        refreshAnnouncementsBtn.addEventListener('click', () => {
+          loadAndRenderAnnouncementsAdmin(true);
+        });
+      }
+
+      if (deleteExpiredAnnouncementsBtn) {
+        deleteExpiredAnnouncementsBtn.addEventListener('click', async () => {
+          const nowMs = Date.now();
+          const expiredList = cachedAnnouncements.filter((a) => isAnnouncementExpired(a, nowMs));
+          if (expiredList.length === 0) {
+            announcementAdminStatus.innerHTML = '<span class="result-info">Brak wygasłych komunikatów do usunięcia.</span>';
+            return;
+          }
+
+          try {
+            const batch = writeBatch(db);
+            expiredList.forEach((a) => batch.delete(doc(db, 'announcements', a.id)));
+            await batch.commit();
+            invalidateSparkCache(['public_announcements']);
+            await fetchAnnouncementsFromFirestore();
+            renderAnnouncementsAdminTable();
+            announcementAdminStatus.innerHTML = `<span class="result-info">Usunięto wygasłe komunikaty (${expiredList.length}).</span>`;
+          } catch (err) {
+            announcementAdminStatus.innerHTML = `<span class="result-error">Błąd usuwania wygasłych komunikatów: ${escapeHtml(err.message || err)}</span>`;
+          }
+        });
+      }
+
+      async function fillContactFormWithData(data) {
+        const info = data || {};
+        contactOrgNameInput.value = info.orgName || '';
+        contactStreetInput.value = info.street || '';
+        contactCityInput.value = info.city || '';
+        contactPhoneInput.value = info.phone || '';
+        contactEmailInput.value = info.email || '';
+        contactHoursInput.value = info.hours || '';
+        contactNotesInput.value = info.notes || '';
+
+        const latest = await resolveLatestUpdateInfo(info);
+        const fallbackAuthor = normalizeFullName(info.updatedByName || info.fullName || info.updatedBy || '');
+        const authorDisplay = latest.author || fallbackAuthor;
+
+        if (latest.hasTimestamp) {
+          contactInfoMeta.textContent = `Ostatnia aktualizacja: ${latest.formattedDateTime}${authorDisplay ? ` · autor: ${authorDisplay}` : ''}`;
+        } else {
+          contactInfoMeta.textContent = 'Wpisz dane kontaktowe, które mają być zapisane w bazie Firebase.';
+        }
+      }
+
+      async function loadAndRenderContactInfo(showStatus = false) {
+        try {
+          const info = await fetchContactInfoFromFirestore();
+          await fillContactFormWithData(info);
+          if (showStatus) {
+            contactInfoStatus.innerHTML = info
+              ? '<span class="result-info">Wczytano aktualne informacje kontaktowe z bazy.</span>'
+              : '<span class="result-info">Brak zapisanych informacji kontaktowych w bazie.</span>';
+          }
+        } catch (err) {
+          contactInfoStatus.innerHTML = `<span class="result-error">Błąd odczytu informacji kontaktowych: ${escapeHtml(err.message || err)}</span>`;
+        }
+      }
+
+      function updateActiveRoleBadge(role) {
+        const normalized = normalizeRole(role);
+        activeUserRoleBadge.className = getRoleBadgeClass(normalized);
+        activeUserRoleBadge.textContent = normalized;
+      }
+
+      function switchScreen(screenName) {
+        currentScreen = screenName;
+        screenTabs.forEach((btn) => {
+          const isActive = btn.getAttribute('data-screen') === screenName;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+        screenPhones.classList.toggle('active', screenName === 'phones');
+        screenAccounts.classList.toggle('active', screenName === 'accounts');
+        screenNumbering.classList.toggle('active', screenName === 'numbering');
+        screenTables.classList.toggle('active', screenName === 'tables');
+        screenDatabase.classList.toggle('active', screenName === 'database');
+        screenStats.classList.toggle('active', screenName === 'stats');
+        screenContact.classList.toggle('active', screenName === 'contact');
+        screenAnnouncements.classList.toggle('active', screenName === 'announcements');
+
+        if (screenName !== 'stats' && statsOperatorMultiMenu) {
+          statsOperatorMultiMenu.classList.remove('open');
+          statsOperatorMultiBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        if (screenName === 'tables') {
+          fetchTablesMetaFromFirestore().then(renderDataTablesOverview).catch(() => {});
+        } else if (screenName === 'database') {
+          refreshDatabaseStats().catch(() => {});
+        } else if (screenName === 'stats') {
+          renderOperatorStats(false).catch(() => {});
+        } else if (screenName === 'contact') {
+          loadAndRenderContactInfo(false).catch(() => {});
+        } else if (screenName === 'announcements') {
+          loadAndRenderAnnouncementsAdmin(false).catch(() => {});
+        }
+      }
+
+      screenTabs.forEach((btn) => {
+        btn.addEventListener('click', () => switchScreen(btn.getAttribute('data-screen')));
+      });
+
+      if (contactInfoForm) {
+        contactInfoForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const authorFullName = getActiveAuthorName(activeSession, cachedAccounts);
+          const payload = {
+            orgName: contactOrgNameInput.value.trim(),
+            street: contactStreetInput.value.trim(),
+            city: contactCityInput.value.trim(),
+            phone: contactPhoneInput.value.trim(),
+            email: contactEmailInput.value.trim(),
+            hours: contactHoursInput.value.trim(),
+            notes: contactNotesInput.value.trim(),
+            updatedBy: activeSession ? activeSession.login : 'deweloper',
+            updatedByName: authorFullName,
+            fullName: authorFullName,
+            updatedAt: new Date().toISOString()
+          };
+
+          const hasAnyValue = Object.values({
+            orgName: payload.orgName,
+            street: payload.street,
+            city: payload.city,
+            phone: payload.phone,
+            email: payload.email,
+            hours: payload.hours,
+            notes: payload.notes
+          }).some(Boolean);
+
+          if (!hasAnyValue) {
+            contactInfoStatus.innerHTML = '<span class="result-error">Wpisz przynajmniej jedną informację kontaktową przed zapisaniem.</span>';
+            return;
+          }
+
+          try {
+            contactInfoStatus.innerHTML = '<span class="result-info">Zapisywanie informacji kontaktowych do Firebase...</span>';
+            await saveContactInfoToFirestore(payload);
+            await fillContactFormWithData(payload);
+            contactInfoStatus.innerHTML = '<span class="result-info">Zapisano informacje kontaktowe w kolekcji <code>contactInfo</code>.</span>';
+          } catch (err) {
+            contactInfoStatus.innerHTML = `<span class="result-error">Błąd zapisu informacji kontaktowych: ${escapeHtml(err.message || err)}</span>`;
+          }
+        });
+      }
+
+      if (reloadContactInfoBtn) {
+        reloadContactInfoBtn.addEventListener('click', () => {
+          loadAndRenderContactInfo(true);
+        });
+      }
+
+      if (clearContactInfoBtn) {
+        clearContactInfoBtn.addEventListener('click', async () => {
+          if (!window.confirm('Czy na pewno chcesz usunąć zapisane informacje kontaktowe z bazy danych?')) return;
+          try {
+            await deleteContactInfoFromFirestore();
+            await fillContactFormWithData(null);
+            contactInfoStatus.innerHTML = '<span class="result-info">Usunięto informacje kontaktowe z bazy.</span>';
+          } catch (err) {
+            contactInfoStatus.innerHTML = `<span class="result-error">Błąd usuwania informacji kontaktowych: ${escapeHtml(err.message || err)}</span>`;
+          }
+        });
+      }
+
+      function updateRememberButtonUI() {
+        rememberUkeBtn.classList.toggle('active', rememberLogin);
+        rememberUkeBtn.setAttribute('aria-pressed', String(rememberLogin));
+      }
+
+      rememberUkeBtn.addEventListener('click', () => {
+        rememberLogin = !rememberLogin;
+        localStorage.setItem(REMEMBER_KEY, rememberLogin ? '1' : '0');
+        updateRememberButtonUI();
+      });
+
+      function bindPasswordToggle(inputEl, btnEl) {
+        btnEl.addEventListener('click', () => {
+          const isHidden = inputEl.type === 'password';
+          inputEl.type = isHidden ? 'text' : 'password';
+          btnEl.textContent = isHidden ? 'Ukryj' : 'Pokaż';
+          btnEl.setAttribute('aria-pressed', String(isHidden));
+        });
+      }
+
+      bindPasswordToggle(passwordInput, togglePasswordBtn);
+      bindPasswordToggle(editAccountPasswordInput, toggleEditPasswordBtn);
+
+      function resetPasswordVisibility() {
+        passwordInput.type = 'password';
+        togglePasswordBtn.textContent = 'Pokaż';
+        togglePasswordBtn.setAttribute('aria-pressed', 'false');
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const isReg = mode === 'register';
+        tabLoginBtn.classList.toggle('active', !isReg);
+        tabRegisterBtn.classList.toggle('active', isReg);
+        tabLoginBtn.setAttribute('aria-selected', String(!isReg));
+        tabRegisterBtn.setAttribute('aria-selected', String(isReg));
+        fullNameFieldGroup.style.display = isReg ? 'flex' : 'none';
+        fullNameInput.required = isReg;
+        phoneFieldGroup.style.display = isReg ? 'flex' : 'none';
+        rememberRow.style.display = isReg ? 'none' : 'flex';
+        passwordInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+        authSubmitBtn.textContent = isReg ? 'Zarejestruj konto' : 'Zaloguj się';
+        if (authModeBanner) {
+          authModeBanner.innerHTML = isReg
+            ? '<strong>Rejestracja konta:</strong> podaj imię i nazwisko, login oraz hasło. Konto wymaga potwierdzenia przez Administratora lub Urzędnika.'
+            : '<strong>Logowanie:</strong> wprowadź swój login oraz hasło, aby przejść do panelu zarządzania danymi UKE.';
+        }
+        authMessage.textContent = '';
+      }
+
+      function renderPhonesTable() {
+        const entries = Object.values(cachedPhones);
+
+        if (entries.length === 0) {
+          phonesTableBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Brak numerów telefonów w bazie. Kliknij „Dodaj nowy numer telefonu” lub dodaj numer przy rejestracji konta.</td></tr>';
+          return;
+        }
+
+        phonesTableBody.innerHTML = '';
+        entries.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(item.phoneNumber)}</strong></td>
+            <td>${escapeHtml(item.operator)}</td>
+            <td>${escapeHtml(item.type || 'Sieć ruchoma')}</td>
+            <td class="actions-cell">
+              <button type="button" class="table-btn edit-phone-btn" data-phone="${escapeHtml(item.phoneNumber)}">Edytuj</button>
+              <button type="button" class="table-btn delete-btn del-phone-btn" data-phone="${escapeHtml(item.phoneNumber)}">Usuń</button>
+            </td>
+          `;
+          phonesTableBody.appendChild(tr);
+        });
+
+        phonesTableBody.querySelectorAll('.edit-phone-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openPhoneModal(btn.getAttribute('data-phone')));
+        });
+
+        phonesTableBody.querySelectorAll('.del-phone-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const num = btn.getAttribute('data-phone');
+            try {
+              await deletePhoneFromFirestore(num);
+              await fetchPhonesFromFirestore();
+              renderPhonesTable();
+              authMessage.innerHTML = `<span class="result-info">Usunięto numer <strong>${escapeHtml(num)}</strong> z bazy.</span>`;
+            } catch (err) {
+              authMessage.innerHTML = `<span class="result-error">Błąd usuwania numeru: ${escapeHtml(err.message || err)}</span>`;
+            }
+          });
+        });
+      }
+
+      function renderAccountsTable() {
+        if (cachedAccounts.length === 0) {
+          accountsTableBody.innerHTML = '<tr><td colspan="7" class="empty-cell">Brak kont w bazie Firebase.</td></tr>';
+          return;
+        }
+
+        const currentRole = normalizeRole(activeSession?.role);
+        const allowApprovalActions = canConfirmAccounts(currentRole);
+
+        accountsTableBody.innerHTML = '';
+        cachedAccounts.forEach((acc) => {
+          const role = normalizeRole(acc.role);
+          const approved = isAccountApproved(acc);
+          const accFullName = getAccountFullName(acc);
+
+          const statusHtml = approved
+            ? '<span class="status-badge status-approved">Potwierdzone</span>'
+            : '<span class="status-badge status-pending">Oczekuje na potwierdzenie</span>';
+
+          const roleHtml = `<span class="${getRoleBadgeClass(role)}">${escapeHtml(role)}</span>`;
+
+          const confirmBtnHtml = allowApprovalActions
+            ? (approved
+              ? `<button type="button" class="table-btn revoke-btn toggle-approve-btn" data-id="${escapeHtml(acc.id)}" data-approve="false">Cofnij potwierdzenie</button>`
+              : `<button type="button" class="table-btn confirm-btn toggle-approve-btn" data-id="${escapeHtml(acc.id)}" data-approve="true">Potwierdź konto</button>`)
+            : '';
+
+          const canEditThisAccount = allowApprovalActions || (activeSession && activeSession.id === acc.id);
+          const canDeleteThisAccount = allowApprovalActions && (!activeSession || activeSession.id !== acc.id);
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(acc.login)}</strong></td>
+            <td>${accFullName ? escapeHtml(accFullName) : '<span style="color:#6b7280;">—</span>'}</td>
+            <td>${roleHtml}</td>
+            <td>${statusHtml}</td>
+            <td><span class="masked-secret" title="Hasło ukryte">&bull;&bull;&bull;&bull;&bull;&bull;</span></td>
+            <td>${escapeHtml(acc.phoneNumber || '—')}</td>
+            <td class="actions-cell">
+              ${confirmBtnHtml}
+              ${canEditThisAccount ? `<button type="button" class="table-btn edit-acc-btn" data-id="${escapeHtml(acc.id)}">Edytuj</button>` : ''}
+              ${canDeleteThisAccount ? `<button type="button" class="table-btn delete-btn del-acc-btn" data-id="${escapeHtml(acc.id)}">Usuń</button>` : ''}
+            </td>
+          `;
+          accountsTableBody.appendChild(tr);
+        });
+
+        accountsTableBody.querySelectorAll('.toggle-approve-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!canConfirmAccounts(normalizeRole(activeSession?.role))) {
+              authMessage.innerHTML = '<span class="result-error">Tylko Administrator lub Urzędnik może potwierdzać konta.</span>';
+              return;
+            }
+            const id = btn.getAttribute('data-id');
+            const nextApproved = btn.getAttribute('data-approve') === 'true';
+            const target = cachedAccounts.find((a) => a.id === id);
+            if (!target) return;
+
+            if (!nextApproved && activeSession && activeSession.id === id) {
+              authMessage.innerHTML = '<span class="result-error">Nie możesz cofnąć potwierdzenia własnego aktywnego konta.</span>';
+              return;
+            }
+
+            try {
+              await updateAccountInFirestore({
+                ...target,
+                approved: nextApproved,
+                status: nextApproved ? 'approved' : 'pending',
+                confirmedBy: nextApproved ? getActiveAuthorName(activeSession, cachedAccounts) : null,
+                confirmedAt: nextApproved ? new Date().toISOString() : null,
+                updatedAt: new Date().toISOString()
+              });
+              await fetchAccountsFromFirestore();
+              renderAccountsTable();
+              authMessage.innerHTML = nextApproved
+                ? `<span class="result-info">Konto <strong>${escapeHtml(target.login)}</strong> zostało potwierdzone i może się zalogować.</span>`
+                : `<span class="result-info">Cofnięto potwierdzenie konta <strong>${escapeHtml(target.login)}</strong>.</span>`;
+            } catch (err) {
+              authMessage.innerHTML = `<span class="result-error">Błąd aktualizacji statusu konta: ${escapeHtml(err.message || err)}</span>`;
+            }
+          });
+        });
+
+        accountsTableBody.querySelectorAll('.edit-acc-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openAccountModal(btn.getAttribute('data-id')));
+        });
+
+        accountsTableBody.querySelectorAll('.del-acc-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!canConfirmAccounts(normalizeRole(activeSession?.role))) {
+              authMessage.innerHTML = '<span class="result-error">Brak uprawnień do usuwania kont.</span>';
+              return;
+            }
+            const id = btn.getAttribute('data-id');
+            if (activeSession && activeSession.id === id) {
+              authMessage.innerHTML = '<span class="result-error">Nie można usunąć aktualnie zalogowanego konta.</span>';
+              return;
+            }
+            try {
+              await deleteAccountFromFirestore(id);
+              await fetchAccountsFromFirestore();
+              renderAccountsTable();
+              authMessage.innerHTML = '<span class="result-info">Konto zostało usunięte z bazy Firebase.</span>';
+            } catch (err) {
+              authMessage.innerHTML = `<span class="result-error">Błąd usuwania konta z Firebase: ${escapeHtml(err.message || err)}</span>`;
+            }
+          });
+        });
+      }
+
+      function renderUploadedFilesList() {
+        if (!cachedPlanFiles || cachedPlanFiles.length === 0) {
+          uploadedFilesList.innerHTML = '<li class="uploaded-file-empty">Brak zapisanych plików w kolekcji.</li>';
+          clearUploadedFilesHistoryBtn.disabled = true;
+          return;
+        }
+
+        clearUploadedFilesHistoryBtn.disabled = false;
+        uploadedFilesList.innerHTML = '';
+        cachedPlanFiles.slice(0, 15).forEach((f) => {
+          const li = document.createElement('li');
+          li.className = 'uploaded-file-item';
+          const ts = parseValidTimestamp(f.uploadedAt);
+          const dateLabel = ts ? formatDateTimePl(ts) : '—';
+          const countsInfo = f.format === 'NRNP.xml'
+            ? `rekordów NRNP: ${escapeHtml(f.entriesCount ?? 0)}`
+            : `wpisów: ${escapeHtml(f.entriesCount ?? 0)}, prefiksów: ${escapeHtml(f.prefixesCount ?? 0)}`;
+          li.innerHTML = `
+            <strong>${escapeHtml(f.fileName || 'plik')}</strong>
+            <span> · ${countsInfo}</span>
+            <span class="uploaded-file-date"> (${escapeHtml(dateLabel)})</span>
+          `;
+          uploadedFilesList.appendChild(li);
+        });
+      }
+
+      clearUploadedFilesHistoryBtn.addEventListener('click', async () => {
+        if (!cachedPlanFiles || cachedPlanFiles.length === 0) return;
+        const confirmed = window.confirm('Czy na pewno chcesz wyczyścić całą historię ostatnio przesłanych plików z bazy danych?');
+        if (!confirmed) return;
+
+        try {
+          numberingFileStatus.innerHTML = '<span class="result-info">Czyszczenie historii przesłanych plików...</span>';
+          await deleteAllPlanFilesFromFirestore();
+          renderUploadedFilesList();
+          numberingFileStatus.innerHTML = '<span class="result-info">Historia przesłanych plików została wyczyszczona.</span>';
+        } catch (err) {
+          numberingFileStatus.innerHTML = `<span class="result-error">Błąd czyszczenia historii plików: ${escapeHtml(err.message || err)}</span>`;
+        }
+      });
+
+      function updateNumberingSummary(visibleCount) {
+        const totalPlans = cachedNumberingPlan.length;
+        const totalPrefixes = cachedNumberingPlan.reduce(
+          (acc, p) => acc + (Array.isArray(p.prefixes) ? p.prefixes.length : 0),
+          0
+        );
+        numberingSummary.textContent = `Operatorów/wpisów: ${totalPlans} (łącznie prefiksów: ${totalPrefixes}, widocznych: ${visibleCount})`;
+      }
+
+      function renderNumberingTable() {
+        const query = (numberingSearchInput.value || '').trim().toLowerCase();
+        const filtered = cachedNumberingPlan.filter((plan) => {
+          if (!query) return true;
+          const prefixesStr = Array.isArray(plan.prefixes) ? plan.prefixes.join(', ').toLowerCase() : '';
+          return (
+            String(plan.operator || '').toLowerCase().includes(query) ||
+            String(plan.type || '').toLowerCase().includes(query) ||
+            prefixesStr.includes(query)
+          );
+        });
+
+        updateNumberingSummary(filtered.length);
+
+        if (cachedNumberingPlan.length === 0) {
+          numberingTableBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Brak wpisów planu numeracji w bazie. Kliknij „Dodaj plan numeracji” lub prześlij plik z numeracją.</td></tr>';
+          return;
+        }
+
+        if (filtered.length === 0) {
+          numberingTableBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Brak wyników spełniających kryteria filtrowania.</td></tr>';
+          return;
+        }
+
+        numberingTableBody.innerHTML = '';
+        filtered.forEach((plan) => {
+          const prefixesList = Array.isArray(plan.prefixes) ? plan.prefixes : [];
+          const prefixesText = prefixesList.join(', ');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(plan.operator)}</strong></td>
+            <td>${escapeHtml(plan.type)}</td>
+            <td><span class="prefix-count-badge">${prefixesList.length}</span> ${escapeHtml(prefixesText)}</td>
+            <td class="actions-cell">
+              <button type="button" class="table-btn edit-plan-btn" data-id="${escapeHtml(plan.id)}">Edytuj</button>
+              <button type="button" class="table-btn delete-btn del-plan-btn" data-id="${escapeHtml(plan.id)}">Usuń</button>
+            </td>
+          `;
+          numberingTableBody.appendChild(tr);
+        });
+
+        numberingTableBody.querySelectorAll('.edit-plan-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openPlanModal(btn.getAttribute('data-id')));
+        });
+
+        numberingTableBody.querySelectorAll('.del-plan-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            try {
+              await deletePlanFromFirestore(id);
+              await fetchNumberingPlanFromFirestore();
+              renderNumberingTable();
+              authMessage.innerHTML = '<span class="result-info">Usunięto wpis z planu numeracji w bazie.</span>';
+            } catch (err) {
+              authMessage.innerHTML = `<span class="result-error">Błąd usuwania planu numeracji: ${escapeHtml(err.message || err)}</span>`;
+            }
+          });
+        });
+      }
+
+      numberingSearchInput.addEventListener('input', renderNumberingTable);
+      clearNumberingFilterBtn.addEventListener('click', () => {
+        numberingSearchInput.value = '';
+        renderNumberingTable();
+      });
+
+      function renderDataTablesOverview() {
+        dataTablesOverviewBody.innerHTML = '';
+        NUMBERING_TABLE_DEFINITIONS.forEach((def) => {
+          const meta = cachedTablesMeta[def.id];
+          const count = meta ? Number(meta.rowsCount || 0) : 0;
+          const ts = meta ? parseValidTimestamp(meta.updatedAt) : null;
+          const infoText = meta
+            ? `${escapeHtml(meta.lastFileName || 'plik.xml')} (${ts ? escapeHtml(formatDateTimePl(ts)) : '—'})`
+            : 'Brak zaimportowanych danych';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${escapeHtml(def.category)}</td>
+            <td><strong>${escapeHtml(def.title)}</strong></td>
+            <td><span class="prefix-count-badge">${count}</span></td>
+            <td>${infoText}</td>
+            <td class="actions-cell">
+              <button type="button" class="table-btn select-table-btn" data-id="${escapeHtml(def.id)}">Wybierz</button>
+              ${count > 0 ? `<button type="button" class="table-btn delete-btn del-table-data-btn" data-id="${escapeHtml(def.id)}">Wyczyść</button>` : ''}
+            </td>
+          `;
+          dataTablesOverviewBody.appendChild(tr);
+        });
+
+        dataTablesOverviewBody.querySelectorAll('.select-table-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            targetTableSelect.value = btn.getAttribute('data-id');
+            tableXmlFileInput.focus();
+          });
+        });
+
+        dataTablesOverviewBody.querySelectorAll('.del-table-data-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const tableId = btn.getAttribute('data-id');
+            const def = NUMBERING_TABLE_DEFINITIONS.find((d) => d.id === tableId);
+            if (!window.confirm(`Wyczyścić wszystkie rekordy z tablicy:\n„${def ? def.title : tableId}”?`)) return;
+
+            try {
+              tableXmlImportStatus.innerHTML = '<span class="result-info">Czyszczenie danych wybranej tablicy...</span>';
+              await deleteSingleNumberingTableFromFirestore(tableId);
+              await fetchTablesMetaFromFirestore();
+              renderDataTablesOverview();
+              tableXmlImportStatus.innerHTML = `<span class="result-info">Wyczyszczono tablicę <strong>${escapeHtml(def ? def.title : tableId)}</strong>.</span>`;
+            } catch (err) {
+              tableXmlImportStatus.innerHTML = `<span class="result-error">Błąd czyszczenia tablicy: ${escapeHtml(err.message || err)}</span>`;
+            }
+          });
+        });
+      }
+
+      importTableXmlBtn.addEventListener('click', async () => {
+        const file = tableXmlFileInput.files && tableXmlFileInput.files[0];
+        if (!file) {
+          tableXmlImportStatus.innerHTML = '<span class="result-error">Wybierz plik XML z danymi do zaimportowania.</span>';
+          return;
+        }
+
+        const tableId = targetTableSelect.value;
+        const tableDef = NUMBERING_TABLE_DEFINITIONS.find((d) => d.id === tableId);
+        if (!tableDef) return;
+
+        try {
+          tableXmlImportStatus.innerHTML = '<span class="result-info">Parsowanie pliku XML i zapisywanie tablicy do Firebase...</span>';
+          const text = await file.text();
+          const xmlDoc = new DOMParser().parseFromString(text, 'text/xml');
+          if (xmlDoc.querySelector('parsererror')) {
+            throw new Error('Plik XML zawiera błędy składniowe.');
+          }
+
+          const parsedXml = parseUniversalXmlForTable(xmlDoc);
+          if (!parsedXml.rows || parsedXml.rows.length === 0) {
+            throw new Error('Nie udało się wyodrębnić wierszy tabeli z pliku XML.');
+          }
+
+          await saveNumberingTableToFirestore(
+            tableDef,
+            parsedXml,
+            file.name,
+            tableXmlImportMode.value,
+            getActiveAuthorName(activeSession, cachedAccounts)
+          );
+
+          await fetchTablesMetaFromFirestore();
+          renderDataTablesOverview();
+          tableXmlFileInput.value = '';
+          tableXmlImportStatus.innerHTML = `<span class="result-info">Zaimportowano <strong>${parsedXml.rows.length}</strong> rekordów z pliku <strong>${escapeHtml(file.name)}</strong> do tablicy: <strong>${escapeHtml(tableDef.title)}</strong>.</span>`;
+        } catch (err) {
+          tableXmlImportStatus.innerHTML = `<span class="result-error">Błąd importu XML: ${escapeHtml(err.message || err)}</span>`;
+        }
+      });
+
+      clearSelectedTableBtn.addEventListener('click', async () => {
+        const tableId = targetTableSelect.value;
+        const tableDef = NUMBERING_TABLE_DEFINITIONS.find((d) => d.id === tableId);
+        if (!tableDef) return;
+        if (!window.confirm(`Czy na pewno chcesz wyczyścić wybraną tablicę:\n„${tableDef.title}”?`)) return;
+
+        try {
+          tableXmlImportStatus.innerHTML = '<span class="result-info">Czyszczenie tablicy...</span>';
+          await deleteSingleNumberingTableFromFirestore(tableId);
+          await fetchTablesMetaFromFirestore();
+          renderDataTablesOverview();
+          tableXmlImportStatus.innerHTML = `<span class="result-info">Wyczyszczono tablicę: <strong>${escapeHtml(tableDef.title)}</strong>.</span>`;
+        } catch (err) {
+          tableXmlImportStatus.innerHTML = `<span class="result-error">Błąd czyszczenia: ${escapeHtml(err.message || err)}</span>`;
+        }
+      });
+
+      async function refreshDatabaseStats() {
+        dbCollectionsTableBody.innerHTML = '<tr><td colspan="5" class="empty-cell">Pobieranie statystyk kolekcji z Firebase...</td></tr>';
+        const counts = {};
+        for (const colDef of DB_CLEANABLE_COLLECTIONS) {
+          try {
+            const snap = await getDocs(collection(db, colDef.id));
+            counts[colDef.id] = snap.size;
+          } catch (e) {
+            counts[colDef.id] = 'Błąd';
+          }
+        }
+        cachedDbCounts = counts;
+        renderDatabaseCollectionsTable();
+      }
+
+      function renderDatabaseCollectionsTable() {
+        dbCollectionsTableBody.innerHTML = '';
+        dbSelectAllCheckbox.checked = false;
+
+        DB_CLEANABLE_COLLECTIONS.forEach((colDef) => {
+          const countVal = cachedDbCounts[colDef.id] !== undefined ? cachedDbCounts[colDef.id] : '—';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="text-align: center;">
+              <input type="checkbox" class="db-col-checkbox" value="${escapeHtml(colDef.id)}" aria-label="Wybierz ${escapeHtml(colDef.label)}">
+            </td>
+            <td><strong>${escapeHtml(colDef.label)}</strong></td>
+            <td><code>${escapeHtml(colDef.id)}</code></td>
+            <td>${escapeHtml(colDef.description)}</td>
+            <td><span class="prefix-count-badge">${escapeHtml(String(countVal))}</span></td>
+          `;
+          dbCollectionsTableBody.appendChild(tr);
+        });
+      }
+
+      dbSelectAllCheckbox.addEventListener('change', () => {
+        const checked = dbSelectAllCheckbox.checked;
+        dbCollectionsTableBody.querySelectorAll('.db-col-checkbox').forEach((cb) => {
+          cb.checked = checked;
+        });
+      });
+
+      selectAllDbCollectionsBtn.addEventListener('click', () => {
+        const boxes = Array.from(dbCollectionsTableBody.querySelectorAll('.db-col-checkbox'));
+        const allChecked = boxes.every((cb) => cb.checked);
+        boxes.forEach((cb) => { cb.checked = !allChecked; });
+        dbSelectAllCheckbox.checked = !allChecked;
+      });
+
+      refreshDbStatsBtn.addEventListener('click', () => {
+        dbCleanStatus.textContent = '';
+        refreshDatabaseStats();
+      });
+
+      cleanSelectedDbBtn.addEventListener('click', async () => {
+        const selectedIds = Array.from(dbCollectionsTableBody.querySelectorAll('.db-col-checkbox:checked'))
+          .map((cb) => cb.value);
+
+        if (selectedIds.length === 0) {
+          dbCleanStatus.innerHTML = '<span class="result-error">Zaznacz co najmniej jeden zbiór danych do usunięcia.</span>';
+          return;
+        }
+
+        const namesList = selectedIds
+          .map((id) => DB_CLEANABLE_COLLECTIONS.find((c) => c.id === id)?.label || id)
+          .join('\n• ');
+
+        const confirmed = window.confirm(
+          `UWAGA! Czy na pewno chcesz trwale usunąć wszystkie rekordy z wybranych zbiorów danych?\n\n• ${namesList}\n\nTej operacji nie można cofnąć.`
+        );
+        if (!confirmed) return;
+
+        try {
+          let totalDeleted = 0;
+          for (const colName of selectedIds) {
+            dbCleanStatus.innerHTML = `<span class="result-info">Czyszczenie kolekcji <code>${escapeHtml(colName)}</code>...</span>`;
+            const snap = await getDocs(collection(db, colName));
+            const docs = snap.docs;
+            const BATCH_LIMIT = 450;
+            for (let i = 0; i < docs.length; i += BATCH_LIMIT) {
+              const batch = writeBatch(db);
+              docs.slice(i, i + BATCH_LIMIT).forEach((d) => batch.delete(d.ref));
+              await batch.commit();
+            }
+            totalDeleted += docs.length;
+          }
+
+          cachedNrnpStats = [];
+          cachedTablesRowsStats = null;
+          if (selectedIds.includes('contactInfo')) {
+            cachedContactInfo = null;
+            await fillContactFormWithData(null);
+          }
+          if (selectedIds.includes('announcements')) {
+            cachedAnnouncements = [];
+            renderAnnouncementsAdminTable();
+          }
+          invalidateSparkCache();
+
+          if (selectedIds.includes('developers')) {
+            clearSession();
+            syncDocumentTitle(false);
+            await syncDashboardState();
+            return;
+          }
+
+          await fetchPhonesFromFirestore();
+          renderPhonesTable();
+          await fetchNumberingPlanFromFirestore();
+          renderNumberingTable();
+          await fetchPlanFilesFromFirestore();
+          renderUploadedFilesList();
+          await fetchTablesMetaFromFirestore();
+          renderDataTablesOverview();
+          await refreshDatabaseStats();
+          if (currentScreen === 'stats') {
+            await renderOperatorStats(true);
+          }
+
+          dbCleanStatus.innerHTML = `<span class="result-info">Wyczyszczono zaznaczone zbiory danych (usunięto łącznie <strong>${totalDeleted}</strong> dokumentów).</span>`;
+        } catch (err) {
+          dbCleanStatus.innerHTML = `<span class="result-error">Błąd podczas czyszczenia bazy danych: ${escapeHtml(err.message || err)}</span>`;
+        }
+      });
+
+      // ================= ZAKŁADKA „STATYSTYKI” (OPERATORZY Z CAŁEJ BAZY + WIELOKROTNY WYBÓR) =================
+      function getOperatorColor(operatorName) {
+        const name = String(operatorName || '').toLowerCase();
+        if (name.includes('polkomtel') || name.includes('plus')) return '#16a34a';
+        if (name.includes('orange')) return '#f97316';
+        if (name.includes('t-mobile') || name.includes('tmobile')) return '#e11d48';
+        if (name.includes('p4') || name.includes('play')) return '#7e22ce';
+        if (name.includes('netia')) return '#0d9488';
+        if (name.includes('premium mobile')) return '#0284c7';
+        if (name.includes('vectra')) return '#dc2626';
+
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+          hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const hue = Math.abs(hash) % 360;
+        return `hsl(${hue}, 65%, 45%)`;
+      }
+
+      function extractOperatorFromTableRow(row) {
+        if (!row || typeof row !== 'object') return '';
+        const candidates = [
+          row['Operator'],
+          row['Podmiot / Operator'],
+          row['Podmiot / Rezerwa'],
+          row['provider.name'],
+          row['operator']
+        ];
+        for (const val of candidates) {
+          const clean = String(val || '').trim();
+          if (clean && clean !== '—') return clean;
+        }
+        return '';
+      }
+
+      function updateMultiSelectUi(items) {
+        const total = items.length;
+        const selectedCount = items.filter((i) => selectedChartOperators.has(i.operator)).length;
+
+        if (statsOperatorSelectedCount) {
+          statsOperatorSelectedCount.textContent = `Wybrano: ${selectedCount} / ${total}`;
+        }
+
+        if (!statsOperatorMultiLabel) return;
+        if (total === 0) {
+          statsOperatorMultiLabel.textContent = 'Operatorzy na wykresie: brak';
+        } else if (selectedCount === total) {
+          statsOperatorMultiLabel.textContent = `Operatorzy na wykresie: wszyscy (${total})`;
+        } else if (selectedCount === 0) {
+          statsOperatorMultiLabel.textContent = 'Operatorzy na wykresie: nikt (0)';
+        } else if (selectedCount === 1) {
+          const onlyOne = items.find((i) => selectedChartOperators.has(i.operator));
+          const shortName = onlyOne ? onlyOne.operator.split('(')[0].trim() : '';
+          statsOperatorMultiLabel.textContent = `Wykres: ${shortName}`;
+        } else {
+          statsOperatorMultiLabel.textContent = `Operatorzy na wykresie: ${selectedCount} z ${total}`;
+        }
+      }
+
+      function syncOperatorMultiSelectOptions(items) {
+        if (!statsOperatorMultiOptions) return;
+        const availableSet = new Set(items.map((i) => i.operator));
+
+        if (!hasInitializedChartSelection) {
+          selectedChartOperators = new Set(availableSet);
+          hasInitializedChartSelection = true;
+        } else {
+          const nextSelected = new Set();
+          selectedChartOperators.forEach((op) => {
+            if (availableSet.has(op)) nextSelected.add(op);
+          });
+          selectedChartOperators = nextSelected;
+        }
+
+        statsOperatorMultiOptions.innerHTML = '';
+        items.forEach((item) => {
+          const label = document.createElement('label');
+          label.className = 'multi-select-option';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = item.operator;
+          cb.checked = selectedChartOperators.has(item.operator);
+
+          cb.addEventListener('change', () => {
+            if (cb.checked) {
+              selectedChartOperators.add(item.operator);
+            } else {
+              selectedChartOperators.delete(item.operator);
+            }
+            refreshChartAndStatsSummary();
+          });
+
+          const swatch = document.createElement('span');
+          swatch.className = 'stats-color-swatch';
+          swatch.style.width = '12px';
+          swatch.style.height = '12px';
+          swatch.style.background = item.color;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'multi-select-op-name';
+          nameSpan.textContent = item.operator;
+          nameSpan.title = item.operator;
+
+          const countSpan = document.createElement('span');
+          countSpan.className = 'multi-select-op-count';
+          countSpan.textContent = String(item.count);
+
+          label.appendChild(cb);
+          label.appendChild(swatch);
+          label.appendChild(nameSpan);
+          label.appendChild(countSpan);
+          statsOperatorMultiOptions.appendChild(label);
+        });
+
+        updateMultiSelectUi(items);
+      }
+
+      function getChartItemsForSelection(items) {
+        return items.filter((i) => selectedChartOperators.has(i.operator));
+      }
+
+      function refreshChartAndStatsSummary() {
+        const totalRecords = cachedStatsItems.reduce((sum, i) => sum + i.count, 0);
+        const chartItems = getChartItemsForSelection(cachedStatsItems);
+        updateMultiSelectUi(cachedStatsItems);
+
+        if (cachedStatsItems.length === 0) {
+          statsSummary.textContent = 'Brak rekordów operatorów w wybranym zakresie bazy.';
+        } else if (chartItems.length === cachedStatsItems.length) {
+          statsSummary.textContent = `Operatorów w bazie: ${cachedStatsItems.length} · Łącznie rekordów: ${totalRecords} · Wykres: wszyscy`;
+        } else {
+          const chartRecords = chartItems.reduce((sum, i) => sum + i.count, 0);
+          statsSummary.textContent = `Operatorów w bazie: ${cachedStatsItems.length} · Łącznie rekordów: ${totalRecords} · Wykres: ${chartItems.length} wybranych (${chartRecords} rekordów)`;
+        }
+
+        drawOperatorBarChart(chartItems, cachedStatsItems.length === 0 ? 'Brak rekordów do wyświetlenia na wykresie.' : 'Nie wybrano żadnego operatora na wykresie.');
+      }
+
+      async function collectOperatorStatsData(sourceMode, forceReload = false) {
+        if (forceReload) {
+          cachedNrnpStats = [];
+          cachedTablesRowsStats = null;
+          await Promise.all([
+            fetchPhonesFromFirestore(),
+            fetchNumberingPlanFromFirestore()
+          ]);
+        }
+
+        const countsMap = new Map();
+        const addCount = (op, amount = 1) => {
+          const cleanOp = String(op || '').trim();
+          const num = Number(amount) || 0;
+          if (!cleanOp || cleanOp === '—' || num <= 0) return;
+          countsMap.set(cleanOp, (countsMap.get(cleanOp) || 0) + num);
+        };
+
+        if (sourceMode === 'phones' || sourceMode === 'combined' || sourceMode === 'all_db') {
+          Object.values(cachedPhones || {}).forEach((item) => {
+            addCount(item.operator, 1);
+          });
+        }
+
+        if (sourceMode === 'plan' || sourceMode === 'combined' || sourceMode === 'all_db') {
+          (cachedNumberingPlan || []).forEach((plan) => {
+            const prefCount = Array.isArray(plan.prefixes) && plan.prefixes.length > 0
+              ? plan.prefixes.length
+              : 1;
+            addCount(plan.operator, prefCount);
+          });
+        }
+
+        if (sourceMode === 'nrnp' || sourceMode === 'all_db') {
+          if (!cachedNrnpStats.length) {
+            const snap = await getDocs(collection(db, 'nrnp_numbers'));
+            cachedNrnpStats = snap.docs.map((d) => d.data());
+          }
+          cachedNrnpStats.forEach((row) => {
+            const prov = row?.provider?.name
+              ? (row.provider.id ? `${row.provider.name} (RPT: ${row.provider.id})` : row.provider.name)
+              : '';
+            addCount(prov, 1);
+          });
+        }
+
+        if (sourceMode === 'tables' || sourceMode === 'all_db') {
+          if (!Array.isArray(cachedTablesRowsStats)) {
+            const snap = await getDocs(collection(db, 'numberingTablesData'));
+            const rows = [];
+            snap.forEach((d) => {
+              const data = d.data() || {};
+              if (Array.isArray(data.rows)) {
+                rows.push(...data.rows);
+              }
+            });
+            cachedTablesRowsStats = rows;
+          }
+          cachedTablesRowsStats.forEach((row) => {
+            const opName = extractOperatorFromTableRow(row);
+            addCount(opName, 1);
+          });
+        }
+
+        return Array.from(countsMap.entries())
+          .map(([operator, count]) => ({
+            operator,
+            count,
+            color: getOperatorColor(operator)
+          }))
+          .sort((a, b) => b.count - a.count);
+      }
+
+      function drawOperatorBarChart(items, emptyMessage = 'Brak rekordów do wyświetlenia na wykresie.') {
+        if (!operatorsChartCanvas) return;
+        const ctx = operatorsChartCanvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const rect = operatorsChartCanvas.getBoundingClientRect();
+        const width = Math.max(320, rect.width || (operatorsChartCanvas.parentElement ? operatorsChartCanvas.parentElement.clientWidth - 28 : 600));
+        const height = 300;
+
+        operatorsChartCanvas.width = Math.round(width * dpr);
+        operatorsChartCanvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        if (!items || items.length === 0) {
+          ctx.fillStyle = '#6b7280';
+          ctx.font = '14px "Open Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(emptyMessage, width / 2, height / 2);
+          return;
+        }
+
+        const padTop = 28;
+        const padBottom = 78;
+        const padLeft = 48;
+        const padRight = 20;
+        const chartW = Math.max(100, width - padLeft - padRight);
+        const chartH = Math.max(80, height - padTop - padBottom);
+        const maxVal = Math.max(...items.map((i) => i.count), 1);
+
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '11px "Open Sans", sans-serif';
+        ctx.textAlign = 'right';
+
+        const gridSteps = 4;
+        for (let s = 0; s <= gridSteps; s++) {
+          const val = Math.round((maxVal * s) / gridSteps);
+          const y = padTop + chartH - (chartH * s) / gridSteps;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + chartW, y);
+          ctx.stroke();
+          ctx.fillText(String(val), padLeft - 8, y + 4);
+        }
+
+        const slotW = chartW / items.length;
+        const barW = Math.min(54, Math.max(18, slotW * 0.62));
+
+        items.forEach((item, idx) => {
+          const barH = Math.max(4, (item.count / maxVal) * chartH);
+          const x = padLeft + idx * slotW + (slotW - barW) / 2;
+          const y = padTop + chartH - barH;
+
+          ctx.fillStyle = item.color;
+          ctx.fillRect(x, y, barW, barH);
+
+          ctx.fillStyle = '#111827';
+          ctx.font = 'bold 11px "Open Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(item.count), x + barW / 2, y - 6);
+
+          const shortLabel = item.operator.split('(')[0].trim();
+          const trimmedLabel = shortLabel.length > 16 ? shortLabel.slice(0, 15) + '…' : shortLabel;
+          ctx.fillStyle = '#374151';
+          ctx.font = '11px "Open Sans", sans-serif';
+          ctx.fillText(trimmedLabel, x + barW / 2, padTop + chartH + 18);
+        });
+      }
+
+      async function renderOperatorStats(forceReload = false) {
+        const modeVal = statsSourceSelect ? statsSourceSelect.value : 'all_db';
+        statsTableBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Obliczanie statystyk operatorów z bazy danych...</td></tr>';
+
+        try {
+          const items = await collectOperatorStatsData(modeVal, forceReload);
+          cachedStatsItems = items;
+          const totalRecords = items.reduce((sum, i) => sum + i.count, 0);
+
+          syncOperatorMultiSelectOptions(items);
+          refreshChartAndStatsSummary();
+
+          if (items.length === 0) {
+            statsTableBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Brak danych do wyświetlenia.</td></tr>';
+            return;
+          }
+
+          statsTableBody.innerHTML = '';
+          items.forEach((item) => {
+            const pct = totalRecords > 0 ? ((item.count / totalRecords) * 100).toFixed(1) : '0.0';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>
+                <span class="stats-color-swatch" style="background:${escapeHtml(item.color)};"></span>
+              </td>
+              <td><strong>${escapeHtml(item.operator)}</strong></td>
+              <td><span class="prefix-count-badge">${item.count}</span></td>
+              <td>${pct}%</td>
+            `;
+            statsTableBody.appendChild(tr);
+          });
+        } catch (err) {
+          statsTableBody.innerHTML = `<tr><td colspan="4" class="empty-cell">Błąd generowania statystyk: ${escapeHtml(err.message || err)}</td></tr>`;
+        }
+      }
+
+      if (statsOperatorMultiBtn && statsOperatorMultiMenu) {
+        statsOperatorMultiBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = statsOperatorMultiMenu.classList.toggle('open');
+          statsOperatorMultiBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        document.addEventListener('click', (e) => {
+          if (statsOperatorMultiWrapper && !statsOperatorMultiWrapper.contains(e.target)) {
+            statsOperatorMultiMenu.classList.remove('open');
+            statsOperatorMultiBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      if (selectAllChartOperatorsBtn) {
+        selectAllChartOperatorsBtn.addEventListener('click', () => {
+          selectedChartOperators = new Set(cachedStatsItems.map((i) => i.operator));
+          statsOperatorMultiOptions.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+            cb.checked = true;
+          });
+          refreshChartAndStatsSummary();
+        });
+      }
+
+      if (clearChartOperatorsBtn) {
+        clearChartOperatorsBtn.addEventListener('click', () => {
+          selectedChartOperators.clear();
+          statsOperatorMultiOptions.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+            cb.checked = false;
+          });
+          refreshChartAndStatsSummary();
+        });
+      }
+
+      if (statsSourceSelect) {
+        statsSourceSelect.addEventListener('change', () => {
+          renderOperatorStats(false);
+        });
+      }
+
+      if (refreshStatsBtn) {
+        refreshStatsBtn.addEventListener('click', () => {
+          renderOperatorStats(true);
+        });
+      }
+
+      // ================= PRZESYŁANIE PLIKU Z NUMERACJĄ / NRNP.XML =================
+      importNumberingFileBtn.addEventListener('click', async () => {
+        const file = numberingFileInput.files && numberingFileInput.files[0];
+        if (!file) {
+          numberingFileStatus.innerHTML = '<span class="result-error">Wybierz plik z numeracją (.json, .csv, .txt lub .xml).</span>';
+          return;
+        }
+
+        numberingFileStatus.innerHTML = '<span class="result-info">Wczytywanie i zapisywanie danych do Firebase...</span>';
+
+        try {
+          const text = await file.text();
+          const lowerFileName = file.name.toLowerCase();
+
+          if (lowerFileName.endsWith('.xml') || text.trim().startsWith('<?xml') || text.trim().startsWith('<numbers')) {
+            const xmlDoc = new DOMParser().parseFromString(text, 'text/xml');
+            if (xmlDoc.querySelector('parsererror')) {
+              throw new Error('Niepoprawna struktura pliku XML.');
+            }
+
+            if (isNrnpXmlDocument(xmlDoc)) {
+              const nrnpData = parseNrnpRecords(xmlDoc);
+              if (nrnpData.records.length === 0) {
+                throw new Error('Plik NRNP.xml nie zawiera poprawnych rekordów <nrnp>.');
+              }
+
+              await saveNrnpBatchToFirestore(
+                nrnpData,
+                file.name,
+                getActiveAuthorName(activeSession, cachedAccounts)
+              );
+
+              const fileRecordId = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+              await savePlanFileRecordInFirestore({
+                id: fileRecordId,
+                fileName: file.name,
+                format: 'NRNP.xml',
+                headerDate: nrnpData.headerDate || '',
+                entriesCount: nrnpData.records.length,
+                prefixesCount: 0,
+                uploadedBy: getActiveAuthorName(activeSession, cachedAccounts),
+                uploadedAt: new Date().toISOString()
+              });
+
+              await fetchPlanFilesFromFirestore();
+              renderUploadedFilesList();
+              numberingFileInput.value = '';
+              numberingFileStatus.innerHTML = `<span class="result-info">Zapisano <strong>${nrnpData.records.length}</strong> rekordów <code>&lt;nrnp&gt;</code> z pliku <strong>${escapeHtml(file.name)}</strong> do <code>nrnp_numbers</code> oraz <code>nrnp_imports</code>${nrnpData.headerDate ? ` (data bazy: <strong>${escapeHtml(nrnpData.headerDate)}</strong>)` : ''}.</span>`;
+              return;
+            }
+          }
+
+          const parsedGroups = parseNumberingFileContent(file.name, text);
+          const mergeMode = numberingMergeMode.value;
+
+          let savedCount = 0;
+          const totalImportedPrefixes = parsedGroups.reduce((sum, g) => sum + g.prefixes.length, 0);
+
+          for (const grp of parsedGroups) {
+            const existing = cachedNumberingPlan.find(
+              (p) =>
+                String(p.operator || '').trim().toLowerCase() === grp.operator.toLowerCase() &&
+                String(p.type || '').trim().toLowerCase() === grp.type.toLowerCase()
+            );
+
+            let finalPrefixes = grp.prefixes;
+            let planId = 'plan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
+            if (existing) {
+              planId = existing.id;
+              if (mergeMode === 'merge') {
+                const prev = Array.isArray(existing.prefixes) ? existing.prefixes.map(String) : [];
+                finalPrefixes = [...new Set([...prev, ...grp.prefixes])];
+              }
+            }
+
+            await savePlanInFirestore({
+              id: planId,
+              operator: grp.operator,
+              type: grp.type,
+              prefixes: finalPrefixes,
+              updatedAt: new Date().toISOString()
+            });
+            savedCount++;
+          }
+
+          const fileRecordId = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          await savePlanFileRecordInFirestore({
+            id: fileRecordId,
+            fileName: file.name,
+            mergeMode,
+            entriesCount: parsedGroups.length,
+            prefixesCount: totalImportedPrefixes,
+            entries: parsedGroups,
+            uploadedBy: getActiveAuthorName(activeSession, cachedAccounts),
+            uploadedAt: new Date().toISOString()
+          });
+
+          await fetchNumberingPlanFromFirestore();
+          await fetchPlanFilesFromFirestore();
+          renderNumberingTable();
+          renderUploadedFilesList();
+          numberingFileInput.value = '';
+          numberingFileStatus.innerHTML = `<span class="result-info">Zaimportowano <strong>${savedCount}</strong> wpis(ów) (${totalImportedPrefixes} prefiksów) z pliku <strong>${escapeHtml(file.name)}</strong> do <code>numberingPlan</code> oraz <code>numberingPlanFiles</code>.</span>`;
+        } catch (err) {
+          numberingFileStatus.innerHTML = `<span class="result-error">Błąd importu pliku: ${escapeHtml(err.message || err)}</span>`;
+        }
+      });
+
+      async function syncDashboardState() {
+        activeSession = readSession();
+
+        if (activeSession && activeSession.id) {
+          try {
+            await fetchAccountsFromFirestore();
+          } catch (err) {
+            // Ignoruj chwilowy błąd odczytu kont przy starcie
+          }
+
+          const freshUser = cachedAccounts.find((a) => a.id === activeSession.id);
+          if (freshUser) {
+            if (!isAccountApproved(freshUser)) {
+              clearSession();
+              activeSession = null;
+              authMessage.innerHTML = '<span class="result-error">Twoje konto oczekuje na potwierdzenie przez Administratora lub Urzędnika przed zalogowaniem.</span>';
+            } else {
+              activeSession = {
+                ...activeSession,
+                login: freshUser.login,
+                fullName: getAccountFullName(freshUser),
+                role: normalizeRole(freshUser.role)
+              };
+              writeSession(activeSession, rememberLogin);
+            }
+          }
+        }
+
+        if (activeSession && activeSession.id) {
+          syncDocumentTitle(true);
+          authTabs.style.display = 'none';
+          if (authModeBanner) authModeBanner.style.display = 'none';
+          authForm.style.display = 'none';
+          devDashboard.style.display = 'block';
+          const sessionFullName = getActiveAuthorName(activeSession, cachedAccounts);
+          activeUserLogin.textContent = sessionFullName && sessionFullName !== activeSession.login
+            ? `${activeSession.login} (${sessionFullName})`
+            : activeSession.login;
+          updateActiveRoleBadge(activeSession.role);
+          switchScreen(currentScreen);
+
+          try {
+            await fetchPhonesFromFirestore();
+            renderPhonesTable();
+          } catch (err) {
+            phonesTableBody.innerHTML = `<tr><td colspan="4" class="empty-cell">Błąd odczytu numerów z Firebase: ${escapeHtml(err.message || err)}</td></tr>`;
+          }
+
+          try {
+            await fetchAccountsFromFirestore();
+            renderAccountsTable();
+          } catch (err) {
+            accountsTableBody.innerHTML = `<tr><td colspan="7" class="empty-cell">Błąd odczytu kont z Firebase: ${escapeHtml(err.message || err)}</td></tr>`;
+          }
+
+          try {
+            await fetchNumberingPlanFromFirestore();
+            renderNumberingTable();
+          } catch (err) {
+            numberingTableBody.innerHTML = `<tr><td colspan="4" class="empty-cell">Błąd odczytu planu numeracji z Firebase: ${escapeHtml(err.message || err)}</td></tr>`;
+          }
+
+          try {
+            await fetchPlanFilesFromFirestore();
+            renderUploadedFilesList();
+          } catch (err) {
+            uploadedFilesList.innerHTML = `<li class="uploaded-file-empty">Błąd odczytu listy plików: ${escapeHtml(err.message || err)}</li>`;
+          }
+
+          try {
+            await fetchTablesMetaFromFirestore();
+            renderDataTablesOverview();
+          } catch (err) {
+            // Ignoruj chwilowy błąd metadanych tablic
+          }
+
+          try {
+            await loadAndRenderContactInfo(false);
+          } catch (err) {
+            // Ignoruj chwilowy błąd informacji kontaktowych
+          }
+
+          try {
+            await loadAndRenderAnnouncementsAdmin(false);
+          } catch (err) {
+            // Ignoruj chwilowy błąd komunikatów
+          }
+        } else {
+          syncDocumentTitle(false);
+          authTabs.style.display = 'flex';
+          if (authModeBanner) authModeBanner.style.display = 'block';
+          authForm.style.display = 'flex';
+          devDashboard.style.display = 'none';
+          activeUserLogin.textContent = '';
+        }
+      }
+
+      // ================= MODAL NUMERU TELEFONU =================
+      function setSelectByOperator(operatorName) {
+        for (const opt of modalOperatorSelect.options) {
+          const [op] = opt.value.split('|');
+          if (op === operatorName) {
+            modalOperatorSelect.value = opt.value;
+            return;
+          }
+        }
+        modalOperatorSelect.selectedIndex = 0;
+      }
+
+      function openPhoneModal(existingPhoneNumber = null) {
+        phoneModalError.textContent = '';
+        if (existingPhoneNumber) {
+          const entry = cachedPhones[existingPhoneNumber];
+          editingPhoneKey = existingPhoneNumber;
+          phoneModalTitle.textContent = 'Edytuj numer telefonu';
+          modalPhoneInput.value = existingPhoneNumber;
+          setSelectByOperator(entry ? entry.operator : '');
+        } else {
+          editingPhoneKey = null;
+          phoneModalTitle.textContent = 'Dodaj nowy numer telefonu';
+          modalPhoneInput.value = '';
+          modalOperatorSelect.selectedIndex = 0;
+        }
+        phoneModalOverlay.classList.add('open');
+        modalPhoneInput.focus();
+      }
+
+      function closePhoneModal() {
+        phoneModalOverlay.classList.remove('open');
+        editingPhoneKey = null;
+        phoneModalError.textContent = '';
+      }
+
+      document.getElementById('openAddPhoneModalBtn').addEventListener('click', () => openPhoneModal(null));
+      document.getElementById('closePhoneModalBtn').addEventListener('click', closePhoneModal);
+      document.getElementById('cancelPhoneModalBtn').addEventListener('click', closePhoneModal);
+
+      phoneModalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const normalized = normalizePhone(modalPhoneInput.value);
+        if (!/^\d{9}$/.test(normalized)) {
+          phoneModalError.textContent = 'Wprowadź poprawny 9-cyfrowy numer telefonu.';
+          return;
+        }
+
+        const [operator, type] = modalOperatorSelect.value.split('|');
+        const entry = {
+          phoneNumber: normalized,
+          operator,
+          type: type || 'Sieć ruchoma',
+          addedBy: getActiveAuthorName(activeSession, cachedAccounts),
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          await savePhoneInFirestore(entry, editingPhoneKey);
+          await fetchPhonesFromFirestore();
+          renderPhonesTable();
+          closePhoneModal();
+          authMessage.innerHTML = `<span class="result-info">Zapisano numer <strong>${escapeHtml(normalized)}</strong> (${escapeHtml(operator)}).</span>`;
+        } catch (err) {
+          phoneModalError.textContent = `Błąd zapisu do Firebase: ${err.message || err}`;
+        }
+      });
+
+      // ================= MODAL EDYCJI KONTA =================
+      function openAccountModal(accountId) {
+        const acc = cachedAccounts.find((a) => a.id === accountId);
+        if (!acc) return;
+
+        const actorRole = normalizeRole(activeSession?.role);
+        const isPrivileged = canConfirmAccounts(actorRole);
+        const accRole = normalizeRole(acc.role);
+        const accApproved = isAccountApproved(acc);
+
+        editingAccountId = accountId;
+        accountModalError.textContent = '';
+        editAccountLoginInput.value = acc.login;
+        editAccountFullNameInput.value = getAccountFullName(acc);
+        editAccountRoleSelect.value = accRole;
+        editAccountStatusSelect.value = accApproved ? 'approved' : 'pending';
+
+        const adminOption = editAccountRoleSelect.querySelector(`option[value="${ROLES.ADMIN}"]`);
+        if (adminOption) {
+          adminOption.disabled = actorRole !== ROLES.ADMIN;
+        }
+
+        editAccountRoleSelect.disabled = !isPrivileged;
+        editAccountStatusSelect.disabled = !isPrivileged;
+
+        editAccountPasswordInput.value = acc.password;
+        editAccountPasswordInput.type = 'password';
+        toggleEditPasswordBtn.textContent = 'Pokaż';
+        toggleEditPasswordBtn.setAttribute('aria-pressed', 'false');
+        editAccountPhoneInput.value = acc.phoneNumber || '';
+        accountModalOverlay.classList.add('open');
+        editAccountLoginInput.focus();
+      }
+
+      function closeAccountModal() {
+        accountModalOverlay.classList.remove('open');
+        editingAccountId = null;
+        accountModalError.textContent = '';
+      }
+
+      document.getElementById('closeAccountModalBtn').addEventListener('click', closeAccountModal);
+      document.getElementById('cancelAccountModalBtn').addEventListener('click', closeAccountModal);
+
+      accountModalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nextLogin = editAccountLoginInput.value.trim();
+        const nextFullName = normalizeFullName(editAccountFullNameInput.value);
+        const nextPassword = editAccountPasswordInput.value;
+        const nextPhone = normalizePhone(editAccountPhoneInput.value);
+
+        const existing = cachedAccounts.find((a) => a.id === editingAccountId);
+        if (!existing) return;
+
+        const actorRole = normalizeRole(activeSession?.role);
+        const isPrivileged = canConfirmAccounts(actorRole);
+
+        let nextRole = normalizeRole(existing.role);
+        let nextApproved = isAccountApproved(existing);
+
+        if (isPrivileged) {
+          const chosenRole = normalizeRole(editAccountRoleSelect.value);
+          if (chosenRole === ROLES.ADMIN && actorRole !== ROLES.ADMIN && normalizeRole(existing.role) !== ROLES.ADMIN) {
+            accountModalError.textContent = 'Tylko Administrator może nadać rolę Administratora.';
+            return;
+          }
+          nextRole = chosenRole;
+          nextApproved = editAccountStatusSelect.value === 'approved';
+        }
+
+        if (!nextLogin || !nextPassword) {
+          accountModalError.textContent = 'Login oraz hasło nie mogą być puste.';
+          return;
+        }
+        if (!isValidFullName(nextFullName)) {
+          accountModalError.textContent = 'Podaj pełne imię i nazwisko (co najmniej dwa wyrazy).';
+          return;
+        }
+        if (nextPhone && !/^\d{9}$/.test(nextPhone)) {
+          accountModalError.textContent = 'Numer telefonu powinien składać się z 9 cyfr.';
+          return;
+        }
+
+        const duplicate = cachedAccounts.find((a) => a.id !== editingAccountId && a.login.toLowerCase() === nextLogin.toLowerCase());
+        if (duplicate) {
+          accountModalError.textContent = 'Konto o takim loginie już istnieje.';
+          return;
+        }
+
+        const updatedAcc = {
+          ...existing,
+          login: nextLogin,
+          fullName: nextFullName,
+          password: nextPassword,
+          phoneNumber: nextPhone,
+          role: nextRole,
+          approved: nextApproved,
+          status: nextApproved ? 'approved' : 'pending',
+          confirmedBy: nextApproved ? (existing.confirmedBy || getActiveAuthorName(activeSession, cachedAccounts)) : null,
+          confirmedAt: nextApproved ? (existing.confirmedAt || new Date().toISOString()) : null,
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          await updateAccountInFirestore(updatedAcc);
+          await fetchAccountsFromFirestore();
+        } catch (err) {
+          accountModalError.textContent = `Błąd zapisu do Firebase: ${err.message || err}`;
+          return;
+        }
+
+        if (activeSession && activeSession.id === editingAccountId) {
+          activeSession.login = nextLogin;
+          activeSession.fullName = nextFullName;
+          activeSession.role = nextRole;
+          writeSession(activeSession, rememberLogin);
+          activeUserLogin.textContent = nextFullName && nextFullName !== nextLogin
+            ? `${nextLogin} (${nextFullName})`
+            : nextLogin;
+          updateActiveRoleBadge(nextRole);
+        }
+
+        if (nextPhone && !cachedPhones[nextPhone]) {
+          try {
+            await savePhoneInFirestore({
+              phoneNumber: nextPhone,
+              operator: 'Polkomtel Sp. z o.o. (RPT: 3)',
+              type: 'Sieć ruchoma',
+              addedBy: nextFullName,
+              updatedAt: new Date().toISOString()
+            });
+            await fetchPhonesFromFirestore();
+            renderPhonesTable();
+          } catch (err) {
+            // Ignoruj błąd dodatkowego numeru
+          }
+        }
+
+        renderAccountsTable();
+        closeAccountModal();
+        authMessage.innerHTML = '<span class="result-info">Zaktualizowano dane konta w bazie Firebase.</span>';
+      });
+
+      // ================= MODAL PLANU NUMERACJI =================
+      function syncCustomOperatorVisibility() {
+        const isCustom = planOperatorSelect.value.startsWith('__CUSTOM__|');
+        customOperatorGroup.style.display = isCustom ? 'flex' : 'none';
+        if (!isCustom) {
+          const [, defaultType] = planOperatorSelect.value.split('|');
+          if (defaultType) {
+            planTypeInput.value = defaultType;
+          }
+        }
+      }
+
+      planOperatorSelect.addEventListener('change', syncCustomOperatorVisibility);
+
+      function setPlanOperatorControl(operatorName, networkType) {
+        for (const opt of planOperatorSelect.options) {
+          if (opt.value.startsWith('__CUSTOM__|')) continue;
+          const [op] = opt.value.split('|');
+          if (op === operatorName) {
+            planOperatorSelect.value = opt.value;
+            customOperatorGroup.style.display = 'none';
+            planOperatorInput.value = '';
+            planTypeInput.value = networkType || opt.value.split('|')[1] || 'Sieć ruchoma';
+            return;
+          }
+        }
+        planOperatorSelect.value = '__CUSTOM__|Sieć ruchoma';
+        customOperatorGroup.style.display = 'flex';
+        planOperatorInput.value = operatorName || '';
+        planTypeInput.value = networkType || 'Sieć ruchoma';
+      }
+
+      function openPlanModal(planId = null) {
+        planModalError.textContent = '';
+        if (planId) {
+          const item = cachedNumberingPlan.find((p) => p.id === planId);
+          if (!item) return;
+          editingPlanId = planId;
+          planModalTitle.textContent = 'Edytuj plan numeracji';
+          setPlanOperatorControl(item.operator || '', item.type || 'Sieć ruchoma');
+          planPrefixesInput.value = Array.isArray(item.prefixes) ? item.prefixes.join(', ') : '';
+        } else {
+          editingPlanId = null;
+          planModalTitle.textContent = 'Dodaj plan numeracji';
+          planOperatorSelect.selectedIndex = 0;
+          customOperatorGroup.style.display = 'none';
+          planOperatorInput.value = '';
+          planTypeInput.value = planOperatorSelect.value.split('|')[1] || 'Sieć ruchoma';
+          planPrefixesInput.value = '';
+        }
+        planModalOverlay.classList.add('open');
+        planOperatorSelect.focus();
+      }
+
+      function closePlanModal() {
+        planModalOverlay.classList.remove('open');
+        editingPlanId = null;
+        planModalError.textContent = '';
+      }
+
+      document.getElementById('openAddPlanModalBtn').addEventListener('click', () => openPlanModal(null));
+      document.getElementById('closePlanModalBtn').addEventListener('click', closePlanModal);
+      document.getElementById('cancelPlanModalBtn').addEventListener('click', closePlanModal);
+
+      planModalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isCustom = planOperatorSelect.value.startsWith('__CUSTOM__|');
+        const selectedOp = planOperatorSelect.value.split('|')[0];
+        const op = isCustom ? planOperatorInput.value.trim() : selectedOp;
+        const netType = planTypeInput.value.trim() || 'Sieć ruchoma';
+        const prefixes = parsePrefixesInput(planPrefixesInput.value);
+
+        if (!op) {
+          planModalError.textContent = 'Wybierz operatora z listy lub wpisz nazwę własnego operatora.';
+          return;
+        }
+        if (prefixes.length === 0) {
+          planModalError.textContent = 'Wpisz co najmniej jeden prefiks (2-8 cyfr lub zakres np. 211(4,5)), np. 601, 603.';
+          return;
+        }
+
+        const planId = editingPlanId || ('plan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+        const entry = {
+          id: planId,
+          operator: op,
+          type: netType,
+          prefixes,
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          await savePlanInFirestore(entry);
+          await fetchNumberingPlanFromFirestore();
+          renderNumberingTable();
+          closePlanModal();
+          authMessage.innerHTML = `<span class="result-info">Zapisano plan numeracji dla <strong>${escapeHtml(op)}</strong> (${escapeHtml(prefixes.join(', '))}).</span>`;
+        } catch (err) {
+          planModalError.textContent = `Błąd zapisu planu numeracji: ${err.message || err}`;
+        }
+      });
+
+      // ================= REJESTRACJA / LOGOWANIE / WYLOGOWANIE =================
+      tabLoginBtn.addEventListener('click', () => setMode('login'));
+      tabRegisterBtn.addEventListener('click', () => setMode('register'));
+
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rawFullName = normalizeFullName(fullNameInput.value);
+        const rawLogin = loginInput.value.trim();
+        const rawPassword = passwordInput.value;
+
+        if (mode === 'register') {
+          if (!isValidFullName(rawFullName)) {
+            authMessage.innerHTML = '<span class="result-error">Podaj pełne imię i nazwisko (co najmniej dwa wyrazy), aby zarejestrować konto.</span>';
+            fullNameInput.focus();
+            return;
+          }
+        }
+
+        if (!rawLogin || !rawPassword) {
+          authMessage.innerHTML = '<span class="result-error">Wpisz login oraz hasło.</span>';
+          return;
+        }
+
+        if (mode === 'register') {
+          const normalizedPhone = normalizePhone(accountPhoneInput.value);
+          if (normalizedPhone && !/^\d{9}$/.test(normalizedPhone)) {
+            authMessage.innerHTML = '<span class="result-error">Numer telefonu powinien składać się z 9 cyfr.</span>';
+            return;
+          }
+
+          let existingAccounts = [];
+          try {
+            existingAccounts = await fetchAccountsFromFirestore();
+          } catch (err) {
+            authMessage.innerHTML = `<span class="result-error">Nie można połączyć się z bazą Firebase: ${escapeHtml(err.message || err)}</span>`;
+            return;
+          }
+
+          if (existingAccounts.some((a) => a.login.toLowerCase() === rawLogin.toLowerCase())) {
+            authMessage.innerHTML = '<span class="result-error">Konto o podanym loginie już istnieje w bazie Firebase.</span>';
+            return;
+          }
+
+          const isFirstAccountInSystem = existingAccounts.length === 0;
+          const assignedRole = isFirstAccountInSystem ? ROLES.ADMIN : ROLES.CITIZEN;
+          const isApprovedOnRegister = isFirstAccountInSystem;
+
+          const newAccount = {
+            id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7),
+            login: rawLogin,
+            fullName: rawFullName,
+            password: rawPassword,
+            phoneNumber: normalizedPhone,
+            role: assignedRole,
+            approved: isApprovedOnRegister,
+            status: isApprovedOnRegister ? 'approved' : 'pending',
+            createdAt: new Date().toISOString()
+          };
+
+          try {
+            await createAccountInFirestore(newAccount);
+          } catch (err) {
+            authMessage.innerHTML = `<span class="result-error">Błąd zapisu konta do Firebase: ${escapeHtml(err.message || err)}</span>`;
+            return;
+          }
+
+          if (normalizedPhone) {
+            try {
+              await savePhoneInFirestore({
+                phoneNumber: normalizedPhone,
+                operator: 'Polkomtel Sp. z o.o. (RPT: 3)',
+                type: 'Sieć ruchoma',
+                addedBy: rawFullName,
+                updatedAt: new Date().toISOString()
+              });
+            } catch (err) {
+              // Ignoruj błąd dodatkowego numeru
+            }
+          }
+
+          authForm.reset();
+          resetPasswordVisibility();
+          setMode('login');
+
+          if (isApprovedOnRegister) {
+            writeSession({ id: newAccount.id, login: newAccount.login, fullName: newAccount.fullName, role: newAccount.role }, rememberLogin);
+            authMessage.innerHTML = `<span class="result-info">Utworzono pierwsze konto w systemie dla <strong>${escapeHtml(rawFullName)}</strong> z rolą <strong>Administrator</strong> (potwierdzone automatycznie) i zalogowano.</span>`;
+            await syncDashboardState();
+          } else {
+            authMessage.innerHTML = `<span class="result-info">Konto dla <strong>${escapeHtml(rawFullName)}</strong> zostało utworzone z rolą <strong>Obywatel</strong>. Logowanie będzie możliwe dopiero po potwierdzeniu konta przez <strong>Administratora</strong> lub <strong>Urzędnika</strong>.</span>`;
+          }
+        } else {
+          let accounts = [];
+          try {
+            accounts = await fetchAccountsFromFirestore();
+          } catch (err) {
+            authMessage.innerHTML = `<span class="result-error">Błąd odczytu kont z Firebase: ${escapeHtml(err.message || err)}</span>`;
+            return;
+          }
+
+          const found = accounts.find(
+            (a) => a.login.toLowerCase() === rawLogin.toLowerCase() && a.password === rawPassword
+          );
+
+          if (!found) {
+            authMessage.innerHTML = '<span class="result-error">Niepoprawny login lub hasło.</span>';
+            return;
+          }
+
+          if (!isAccountApproved(found)) {
+            authMessage.innerHTML = '<span class="result-error">Konto nie zostało jeszcze potwierdzone. Dopóki konto nie potwierdzi Administrator lub Urzędnik, nie można się zalogować.</span>';
+            return;
+          }
+
+          const role = normalizeRole(found.role);
+          const foundFullName = getAccountFullName(found);
+          writeSession({ id: found.id, login: found.login, fullName: foundFullName, role }, rememberLogin);
+          authForm.reset();
+          resetPasswordVisibility();
+          const labelWithName = foundFullName ? `${escapeHtml(foundFullName)} (${escapeHtml(role)})` : `<strong>${escapeHtml(role)}</strong>`;
+          authMessage.innerHTML = rememberLogin
+            ? `<span class="result-info">Zalogowano jako ${labelWithName} i zapamiętano logowanie do systemu UKE.</span>`
+            : `<span class="result-info">Zalogowano pomyślnie jako ${labelWithName}.</span>`;
+          await syncDashboardState();
+        }
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        clearSession();
+        syncDocumentTitle(false);
+        authMessage.textContent = '';
+        syncDashboardState();
+      });
+
+      updateRememberButtonUI();
+      syncDashboardState();
+    });
+  </script>
+</body>
+</html>

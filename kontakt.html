@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontakt - Urząd Komunikacji Elektronicznej</title>
+  <link rel="icon" type="image/png" href="apple-icon-114x114.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand-group">
+        <a href="/uke/" class="bip-logo" title="Biuletyn Informacji Publicznej">
+          <img src="logo-bip.png" alt="Logo BIP - Biuletyn Informacji Publicznej" height="46">
+        </a>
+
+        <a href="/uke/" class="uke-logo-link" title="Urząd Komunikacji Elektronicznej">
+          <img src="logo-uke.png" alt="Logo UKE" height="44">
+        </a>
+
+        <div class="brand-divider"></div>
+        <div class="office-title">Urząd Komunikacji Elektronicznej</div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <aside class="sidebar" aria-label="Zakładki informacyjne">
+        <ul class="sidebar-nav">
+          <li>
+            <a href="/uke/" class="sidebar-link">
+              <span>Dostawca usług</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="polityka-prywatnosci" class="sidebar-link">
+              <span>Polityka prywatności</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="warunki-korzystania" class="sidebar-link">
+              <span>Warunki korzystania</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="rodo" class="sidebar-link">
+              <span>RODO</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="kontakt" class="sidebar-link active" aria-current="page">
+              <span>Kontakt</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="/uke/#komunikaty" class="sidebar-link" onclick="goToAnnouncements(event)">
+              <span>Komunikaty</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <h1 class="page-title">Kontakt</h1>
+
+        <p class="description-text">
+          Dane są aktualne na dzień <strong id="currentDateText"></strong>.
+        </p>
+
+        <div class="contact-toolbar">
+          <span id="contactMetaText">Ładowanie danych kontaktowych...</span>
+          <button type="button" id="refreshContactBtn" class="refresh-btn">Odśwież dane</button>
+        </div>
+
+        <div id="contactContentContainer">
+          <div class="contact-empty-state">Trwa pobieranie informacji kontaktowych z bazy danych...</div>
+        </div>
+      </main>
+    </div>
+
+    <footer>
+      <div class="footer-left">
+        <span>&copy; <span id="currentYear"></span> UKE</span>
+      </div>
+      <button type="button" class="cookie-settings-link" onclick="openCookieBanner()">Ustawienia plików cookies</button>
+    </footer>
+  </div>
+
+  <div id="cookieBanner" class="cookie-banner" role="region" aria-label="Informacja o plikach cookies">
+    <div class="cookie-inner">
+      <div class="cookie-title">Informacja o plikach cookies</div>
+      <p class="cookie-desc">
+        Serwis Urzędu Komunikacji Elektronicznej wykorzystuje pliki cookies w celu zapewnienia prawidłowego działania wyszukiwarki numerów, zapamiętania preferencji użytkownika oraz prowadzenia anonimowych statystyk odwiedzin.
+      </p>
+      <div id="cookieDetails" class="cookie-details">
+        <label class="cookie-option">
+          <input type="checkbox" checked disabled>
+          <span><strong>Niezbędne (techniczne)</strong> – konieczne do prawidłowego wyświetlania strony i działania formularza wyszukiwania (zawsze aktywne).</span>
+        </label>
+        <label class="cookie-option">
+          <input type="checkbox" id="cookieAnalytics">
+          <span><strong>Analityczne i statystyczne</strong> – pomagają nam analizować obciążenie wyszukiwarki PLI CBD oraz poprawiać jej wydajność.</span>
+        </label>
+      </div>
+      <div class="cookie-actions">
+        <button type="button" class="cookie-btn cookie-btn-primary" onclick="saveCookies('all')">Akceptuję wszystkie</button>
+        <button type="button" id="cookieEssentialBtn" class="cookie-btn cookie-btn-secondary" onclick="saveCookies('essential')">Tylko niezbędne</button>
+        <button type="button" id="saveCustomBtn" class="cookie-btn cookie-btn-secondary" style="display: none;" onclick="saveCookies('custom')">Zapisz wybrane</button>
+        <button type="button" id="cookieDetailsToggleBtn" class="cookie-btn cookie-btn-link" onclick="toggleCookieDetails()">Ustawienia szczegółowe</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToAnnouncements(event) {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      const pathname = window.location.pathname || '/';
+      const baseDir = pathname.endsWith('/')
+        ? pathname
+        : pathname.slice(0, pathname.lastIndexOf('/') + 1);
+      window.location.href = `${baseDir}#komunikaty`;
+    }
+
+    function formatDdMmYyyy(dateObj = new Date()) {
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const year = dateObj.getFullYear();
+      return `${day}.${month}.${year}`;
+    }
+
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    document.getElementById('currentDateText').textContent = formatDdMmYyyy(new Date());
+
+    const COOKIE_STORAGE_KEY = 'uke_cookie_consent_v1';
+
+    function initCookieBanner() {
+      const saved = localStorage.getItem(COOKIE_STORAGE_KEY);
+      if (!saved) {
+        document.getElementById('cookieBanner').classList.add('visible');
+      } else {
+        try {
+          document.getElementById('cookieAnalytics').checked = Boolean(JSON.parse(saved).analytics);
+        } catch (e) {
+          document.getElementById('cookieBanner').classList.add('visible');
+        }
+      }
+    }
+
+    function toggleCookieDetails() {
+      const details = document.getElementById('cookieDetails');
+      const saveCustomBtn = document.getElementById('saveCustomBtn');
+      const isOpen = details.classList.toggle('open');
+      saveCustomBtn.style.display = isOpen ? 'inline-block' : 'none';
+    }
+
+    function saveCookies(mode) {
+      let analytics = false;
+      if (mode === 'all') {
+        analytics = true;
+        document.getElementById('cookieAnalytics').checked = true;
+      } else if (mode === 'custom') {
+        analytics = document.getElementById('cookieAnalytics').checked;
+      } else {
+        document.getElementById('cookieAnalytics').checked = false;
+      }
+      localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify({ essential: true, analytics, timestamp: new Date().toISOString() }));
+      document.getElementById('cookieBanner').classList.remove('visible');
+    }
+
+    function openCookieBanner() {
+      document.getElementById('cookieBanner').classList.add('visible');
+    }
+
+    initCookieBanner();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      getDocs
+    } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDb_vhwUibPrC9GnXt9zIiE_kQq0BQSCew',
+      authDomain: 'uke-gov.firebaseapp.com',
+      projectId: 'uke-gov',
+      storageBucket: 'uke-gov.firebasestorage.app',
+      messagingSenderId: '933965002530',
+      appId: '1:933965002530:web:af0944d455973c232e977b'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const contactContentContainer = document.getElementById('contactContentContainer');
+    const contactMetaText = document.getElementById('contactMetaText');
+    const currentDateText = document.getElementById('currentDateText');
+    const refreshContactBtn = document.getElementById('refreshContactBtn');
+
+    function getFormattedToday() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const rrrr = now.getFullYear();
+      return `${dd}.${mm}.${rrrr}`;
+    }
+
+    function formatLastUpdate(updatedAt) {
+      if (!updatedAt) return '';
+      const dateObj = typeof updatedAt?.toDate === 'function' ? updatedAt.toDate() : new Date(updatedAt);
+      if (Number.isNaN(dateObj.getTime())) return String(updatedAt);
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const rrrr = dateObj.getFullYear();
+      const hh = String(dateObj.getHours()).padStart(2, '0');
+      const min = String(dateObj.getMinutes()).padStart(2, '0');
+      const ss = String(dateObj.getSeconds()).padStart(2, '0');
+      return `${dd}.${mm}.${rrrr}, ${hh}:${min}:${ss}`;
+    }
+
+    function resolveAuthorFullName(info) {
+      const candidates = [
+        info?.fullName,
+        info?.name,
+        info?.displayName,
+        info?.authorName,
+        info?.updatedByName,
+        info?.author,
+        info?.updatedBy
+      ];
+      for (const val of candidates) {
+        if (typeof val === 'string' && val.trim()) {
+          return val.trim();
+        }
+      }
+      return '';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    function sanitizeTelHref(phone) {
+      return String(phone || '').replace(/[^+\d]/g, '');
+    }
+
+    async function loadContactInfo() {
+      if (currentDateText) {
+        currentDateText.textContent = getFormattedToday();
+      }
+      contactMetaText.textContent = 'Pobieranie danych kontaktowych z bazy...';
+      contactContentContainer.innerHTML = '<div class="contact-empty-state">Trwa pobieranie informacji kontaktowych z bazy danych...</div>';
+
+      try {
+        let info = null;
+        const mainSnap = await getDoc(doc(db, 'contactInfo', 'main'));
+        if (mainSnap.exists()) {
+          info = mainSnap.data();
+        } else {
+          const allSnap = await getDocs(collection(db, 'contactInfo'));
+          if (!allSnap.empty) {
+            info = allSnap.docs[0].data();
+          }
+        }
+
+        if (!info) {
+          contactMetaText.textContent = 'Brak zapisanych danych w kolekcji contactInfo.';
+          contactContentContainer.innerHTML = `
+            <div class="contact-empty-state">
+              Nie wpisano jeszcze informacji kontaktowych w bazie danych. Zaloguj się w panelu developera i uzupełnij dane w zakładce <strong>Inf. kontaktowe</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        const hasAnyField = [
+          info.orgName,
+          info.street,
+          info.city,
+          info.phone,
+          info.email,
+          info.hours,
+          info.notes
+        ].some((v) => Boolean(String(v || '').trim()));
+
+        if (!hasAnyField) {
+          contactMetaText.textContent = 'Dokument contactInfo/main jest pusty.';
+          contactContentContainer.innerHTML = `
+            <div class="contact-empty-state">
+              Dokument kontaktowy nie zawiera jeszcze żadnych wypełnionych pól.
+            </div>
+          `;
+          return;
+        }
+
+        const formattedUpdate = formatLastUpdate(info.updatedAt);
+        const authorFullName = resolveAuthorFullName(info);
+
+        if (formattedUpdate || authorFullName) {
+          const updatePart = formattedUpdate ? `Ostatnia aktualizacja: ${formattedUpdate}` : 'Ostatnia aktualizacja: brak daty';
+          const authorPart = authorFullName ? ` · autor: ${authorFullName}` : '';
+          contactMetaText.textContent = `${updatePart}${authorPart}`;
+        } else {
+          contactMetaText.textContent = 'Źródło: contactInfo/main';
+        }
+
+        const addressParts = [info.street, info.city].map((s) => String(s || '').trim()).filter(Boolean);
+        const addressHtml = addressParts.length > 0
+          ? escapeHtml(addressParts.join(', '))
+          : '<span style="color:#6b7280;">Nie podano</span>';
+
+        const telHref = sanitizeTelHref(info.phone);
+        const phoneHtml = info.phone && String(info.phone).trim()
+          ? (telHref
+            ? `<a href="tel:${escapeHtml(telHref)}">${escapeHtml(info.phone)}</a>`
+            : escapeHtml(info.phone))
+          : '<span style="color:#6b7280;">Nie podano</span>';
+
+        const emailHtml = info.email && String(info.email).trim()
+          ? `<a href="mailto:${escapeHtml(info.email.trim())}">${escapeHtml(info.email.trim())}</a>`
+          : '<span style="color:#6b7280;">Nie podano</span>';
+
+        const hoursHtml = info.hours && String(info.hours).trim()
+          ? escapeHtml(info.hours.trim())
+          : '<span style="color:#6b7280;">Nie podano</span>';
+
+        const notesHtml = info.notes && String(info.notes).trim()
+          ? `
+            <div class="contact-notes-box">
+              <div class="contact-item-label">Dodatkowe informacje / uwagi</div>
+              <div class="contact-item-value">${escapeHtml(info.notes.trim())}</div>
+            </div>
+          `
+          : '';
+
+        contactContentContainer.innerHTML = `
+          <div class="contact-card">
+            <div class="contact-org-name">${escapeHtml(info.orgName && info.orgName.trim() ? info.orgName.trim() : 'Dane kontaktowe')}</div>
+            <div class="contact-grid">
+              <div>
+                <div class="contact-item-label">Adres korespondencyjny / siedziby</div>
+                <div class="contact-item-value">${addressHtml}</div>
+              </div>
+              <div>
+                <div class="contact-item-label">Godziny pracy / przyjmowania interesantów</div>
+                <div class="contact-item-value">${hoursHtml}</div>
+              </div>
+              <div>
+                <div class="contact-item-label">Telefon</div>
+                <div class="contact-item-value">${phoneHtml}</div>
+              </div>
+              <div>
+                <div class="contact-item-label">Adres e-mail</div>
+                <div class="contact-item-value">${emailHtml}</div>
+              </div>
+              ${notesHtml}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        contactMetaText.textContent = 'Błąd połączenia z bazą danych.';
+        contactContentContainer.innerHTML = `
+          <div class="contact-error-state">
+            Nie udało się pobrać informacji kontaktowych z Firebase: ${escapeHtml(err.message || err)}
+          </div>
+        `;
+      }
+    }
+
+    refreshContactBtn.addEventListener('click', loadContactInfo);
+    loadContactInfo();
+  </script>
+</body>
+</html>

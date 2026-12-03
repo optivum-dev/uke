@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RODO - Urząd Komunikacji Elektronicznej</title>
+  <link rel="icon" type="image/png" href="apple-icon-114x114.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand-group">
+        <a href="/uke/" class="bip-logo" title="Biuletyn Informacji Publicznej">
+          <img src="logo-bip.png" alt="Logo BIP - Biuletyn Informacji Publicznej" height="46">
+        </a>
+
+        <a href="/uke/" class="uke-logo-link" title="Urząd Komunikacji Elektronicznej">
+          <img src="logo-uke.png" alt="Logo UKE" height="44">
+        </a>
+
+        <div class="brand-divider"></div>
+        <div class="office-title">Urząd Komunikacji Elektronicznej</div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <aside class="sidebar" aria-label="Zakładki informacyjne">
+        <ul class="sidebar-nav">
+          <li>
+            <a href="/uke/" class="sidebar-link">
+              <span>Dostawca usług</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="polityka-prywatnosci" class="sidebar-link">
+              <span>Polityka prywatności</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="warunki-korzystania" class="sidebar-link">
+              <span>Warunki korzystania</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="rodo" class="sidebar-link active" aria-current="page">
+              <span>RODO</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="kontakt" class="sidebar-link">
+              <span>Kontakt</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="/uke/#komunikaty" class="sidebar-link" onclick="goToAnnouncements(event)">
+              <span>Komunikaty</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <h1 class="page-title">RODO</h1>
+        <div id="lastUpdateBar" class="doc-meta-bar">Ostatnia aktualizacja: pobieranie...</div>
+
+        <p class="description-text">
+          Klauzula informacyjna dotycząca przetwarzania danych osobowych zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. w sprawie ochrony osób fizycznych w związku z przetwarzaniem danych osobowych i w sprawie swobodnego przepływu takich danych (RODO).
+        </p>
+
+        <h2 class="section-heading">1. Administrator danych i Inspektor Ochrony Danych</h2>
+        <p class="description-text">
+          Administratorem danych osobowych przetwarzanych w związku z funkcjonowaniem serwisu informacyjnego, wyszukiwarki dostawcy usług (PLI CBD), tablic numeracji oraz obsługą korespondencji kierowanej do urzędu jest <strong>Prezes Urzędu Komunikacji Elektronicznej</strong>.
+        </p>
+        <div class="info-callout">
+          W sprawach dotyczących ochrony danych osobowych oraz realizacji praw wynikających z RODO można skontaktować się za pośrednictwem danych wskazanych w zakładce <a href="kontakt">Kontakt</a> lub bezpośrednio z wyznaczonym w urzędzie Inspektorem Ochrony Danych.
+        </div>
+
+        <h2 class="section-heading">2. Cele i podstawy prawne przetwarzania</h2>
+        <ul class="doc-list">
+          <li><strong>Realizacja zadań ustawowych i publicznych</strong> (art. 6 ust. 1 lit. c oraz lit. e RODO) – m.in. udostępnianie informacji o przydziale i przenoszeniu numerów, prowadzenie tablic numeracji oraz obsługa spraw i zapytań kierowanych do urzędu.</li>
+          <li><strong>Zapewnienie bezpieczeństwa teleinformatycznego i diagnostyka</strong> (art. 6 ust. 1 lit. e lub lit. f RODO) – ochrona infrastruktury przed nadużyciami, nieuprawnionym dostępem oraz awariami.</li>
+          <li><strong>Cele analityczne i statystyczne w zakresie opcjonalnych plików cookies</strong> (art. 6 ust. 1 lit. a RODO) – wyłącznie po uprzednim wyrażeniu dobrowolnej zgody w ustawieniach plików cookies.</li>
+        </ul>
+
+        <h2 class="section-heading">3. Zakres danych i dobrowolność ich podania</h2>
+        <p class="description-text">
+          Korzystanie z wyszukiwarki numerów oraz przeglądanie tablic numeracji nie wymaga podawania danych osobowych. W trakcie połączenia z serwisem przetwarzane mogą być dane techniczne (takie jak adres IP, parametry przeglądarki, znacznik czasu żądania) niezbędne do dostarczenia treści oraz utrzymania stabilności usługi, a lokalnie w przeglądarce użytkownika mogą być zapisywane preferencje dotyczące cookies oraz historia wyszukiwań.
+        </p>
+        <p class="description-text">
+          Podanie danych w ramach ewentualnego kontaktu z urzędem jest dobrowolne, jednak ich brak może uniemożliwić udzielenie odpowiedzi lub rozpoznanie sprawy.
+        </p>
+
+        <h2 class="section-heading">4. Odbiorcy danych i przekazywanie poza EOG</h2>
+        <p class="description-text">
+          Dostęp do danych mogą posiadać upoważnieni pracownicy urzędu oraz podmioty wspierające utrzymanie systemów teleinformatycznych, hostingowych i komunikacyjnych na podstawie zawartych umów powierzenia przetwarzania danych (art. 28 RODO), a także organy uprawnione na mocy przepisów prawa. Ewentualne przekazywanie danych poza Europejski Obszar Gospodarczy odbywa się wyłącznie z zastosowaniem mechanizmów przewidzianych w rozdziale V RODO.
+        </p>
+
+        <h2 class="section-heading">5. Okres przechowywania danych</h2>
+        <p class="description-text">
+          Dane techniczne oraz korespondencja przechowywane są przez okres wynikający z przepisów prawa – w tym regulacji dotyczących narodowego zasobu archiwalnego i archiwizacji dokumentacji – a także przez czas niezbędny do zapewnienia bezpieczeństwa systemów, zakończenia spraw lub przedawnienia ewentualnych roszczeń. Dane przetwarzane na podstawie zgody przechowywane są do czasu jej wycofania lub ustania celu przetwarzania.
+        </p>
+
+        <h2 class="section-heading">6. Prawa osób, których dane dotyczą</h2>
+        <ul class="doc-list">
+          <li>Prawo dostępu do swoich danych osobowych oraz uzyskania ich kopii (art. 15 RODO).</li>
+          <li>Prawo żądania sprostowania nieprawidłowych danych lub uzupełnienia danych niekompletnych (art. 16 RODO).</li>
+          <li>Prawo żądania usunięcia danych w przypadkach określonych w art. 17 RODO („prawo do bycia zapomnianym”).</li>
+          <li>Prawo żądania ograniczenia przetwarzania danych w przypadkach wskazanych w art. 18 RODO.</li>
+          <li>Prawo wniesienia sprzeciwu wobec przetwarzania danych opartego na art. 6 ust. 1 lit. e lub f RODO (art. 21 RODO).</li>
+          <li>Prawo do cofnięcia zgody w dowolnym momencie bez wpływu na zgodność z prawem przetwarzania dokonanego przed jej cofnięciem (np. poprzez zmianę ustawień plików cookies w stopce strony).</li>
+          <li>Prawo wniesienia skargi do organu nadzorczego – Prezesa Urzędu Ochrony Danych Osobowych (ul. Stanisława Moniuszki 1A, 00-014 Warszawa).</li>
+        </ul>
+
+        <h2 class="section-heading">7. Brak zautomatyzowanego podejmowania decyzji</h2>
+        <p class="description-text">
+          W ramach działania serwisu informacyjnego dane osobowe nie podlegają zautomatyzowanemu podejmowaniu decyzji, w tym profilowaniu w rozumieniu art. 22 ust. 1 i 4 RODO.
+        </p>
+      </main>
+    </div>
+
+    <footer>
+      <div class="footer-left">
+        <span>&copy; <span id="currentYear"></span> UKE</span>
+      </div>
+      <button type="button" class="cookie-settings-link" onclick="openCookieBanner()">Ustawienia plików cookies</button>
+    </footer>
+  </div>
+
+  <div id="cookieBanner" class="cookie-banner" role="region" aria-label="Informacja o plikach cookies">
+    <div class="cookie-inner">
+      <div class="cookie-title">Informacja o plikach cookies</div>
+      <p class="cookie-desc">
+        Serwis Urzędu Komunikacji Elektronicznej wykorzystuje pliki cookies w celu zapewnienia prawidłowego działania wyszukiwarki numerów, zapamiętania preferencji użytkownika oraz prowadzenia anonimowych statystyk odwiedzin.
+      </p>
+      <div id="cookieDetails" class="cookie-details">
+        <label class="cookie-option">
+          <input type="checkbox" checked disabled>
+          <span><strong>Niezbędne (techniczne)</strong> – konieczne do prawidłowego wyświetlania strony i działania formularza wyszukiwania (zawsze aktywne).</span>
+        </label>
+        <label class="cookie-option">
+          <input type="checkbox" id="cookieAnalytics">
+          <span><strong>Analityczne i statystyczne</strong> – pomagają nam analizować obciążenie wyszukiwarki PLI CBD oraz poprawiać jej wydajność.</span>
+        </label>
+      </div>
+      <div class="cookie-actions">
+        <button type="button" class="cookie-btn cookie-btn-primary" onclick="saveCookies('all')">Akceptuję wszystkie</button>
+        <button type="button" id="cookieEssentialBtn" class="cookie-btn cookie-btn-secondary" onclick="saveCookies('essential')">Tylko niezbędne</button>
+        <button type="button" id="saveCustomBtn" class="cookie-btn cookie-btn-secondary" style="display: none;" onclick="saveCookies('custom')">Zapisz wybrane</button>
+        <button type="button" id="cookieDetailsToggleBtn" class="cookie-btn cookie-btn-link" onclick="toggleCookieDetails()">Ustawienia szczegółowe</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToAnnouncements(event) {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      const pathname = window.location.pathname || '/';
+      const baseDir = pathname.endsWith('/')
+        ? pathname
+        : pathname.slice(0, pathname.lastIndexOf('/') + 1);
+      window.location.href = `${baseDir}#komunikaty`;
+    }
+
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+    const COOKIE_STORAGE_KEY = 'uke_cookie_consent_v1';
+
+    function initCookieBanner() {
+      const saved = localStorage.getItem(COOKIE_STORAGE_KEY);
+      if (!saved) {
+        document.getElementById('cookieBanner').classList.add('visible');
+      } else {
+        try {
+          document.getElementById('cookieAnalytics').checked = Boolean(JSON.parse(saved).analytics);
+        } catch (e) {
+          document.getElementById('cookieBanner').classList.add('visible');
+        }
+      }
+    }
+
+    function toggleCookieDetails() {
+      const details = document.getElementById('cookieDetails');
+      const saveCustomBtn = document.getElementById('saveCustomBtn');
+      const isOpen = details.classList.toggle('open');
+      saveCustomBtn.style.display = isOpen ? 'inline-block' : 'none';
+    }
+
+    function saveCookies(mode) {
+      let analytics = false;
+      if (mode === 'all') {
+        analytics = true;
+        document.getElementById('cookieAnalytics').checked = true;
+      } else if (mode === 'custom') {
+        analytics = document.getElementById('cookieAnalytics').checked;
+      } else {
+        document.getElementById('cookieAnalytics').checked = false;
+      }
+      localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify({ essential: true, analytics, timestamp: new Date().toISOString() }));
+      document.getElementById('cookieBanner').classList.remove('visible');
+    }
+
+    function openCookieBanner() {
+      document.getElementById('cookieBanner').classList.add('visible');
+    }
+
+    initCookieBanner();
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import { getFirestore, collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDb_vhwUibPrC9GnXt9zIiE_kQq0BQSCew',
+      authDomain: 'uke-gov.firebaseapp.com',
+      projectId: 'uke-gov',
+      storageBucket: 'uke-gov.firebasestorage.app',
+      messagingSenderId: '933965002530',
+      appId: '1:933965002530:web:af0944d455973c232e977b'
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    function normalizeText(raw) {
+      return String(raw || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function parseTimestamp(rawValue) {
+      if (!rawValue) return null;
+      if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
+        return rawValue > 0 ? rawValue : null;
+      }
+      if (typeof rawValue === 'object' && typeof rawValue.toDate === 'function') {
+        const d = rawValue.toDate();
+        const ts = d instanceof Date ? d.getTime() : NaN;
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+      if (rawValue instanceof Date) {
+        const ts = rawValue.getTime();
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+      const str = String(rawValue).trim();
+      if (!str) return null;
+      const plMatch = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:,?\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (plMatch) {
+        const day = Number(plMatch[1]);
+        const month = Number(plMatch[2]) - 1;
+        const year = Number(plMatch[3]);
+        const hour = Number(plMatch[4] || 0);
+        const min = Number(plMatch[5] || 0);
+        const sec = Number(plMatch[6] || 0);
+        const ts = new Date(year, month, day, hour, min, sec).getTime();
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+      const parsed = Date.parse(str);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function formatDateTimePl(ts) {
+      if (!ts) return '';
+      return new Date(ts).toLocaleString('pl-PL', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    async function safeGetDoc(colName, docId) {
+      try {
+        const snap = await getDoc(doc(db, colName, docId));
+        return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function safeGetDocs(colName) {
+      try {
+        return await getDocs(collection(db, colName));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadLatestUpdate() {
+      const bar = document.getElementById('lastUpdateBar');
+      if (!bar) return;
+
+      let bestTs = 0;
+      let bestAuthor = '';
+
+      const consider = (rawTs, rawAuthor) => {
+        const ts = parseTimestamp(rawTs);
+        if (!ts) return;
+        if (ts >= bestTs) {
+          bestTs = ts;
+          const cleanAuthor = normalizeText(rawAuthor);
+          if (cleanAuthor) bestAuthor = cleanAuthor;
+        }
+      };
+
+      const pageDoc = await safeGetDoc('legalPages', 'rodo');
+      if (pageDoc) {
+        consider(
+          pageDoc.updatedAt || pageDoc.lastUpdatedAt || pageDoc.modifiedAt,
+          pageDoc.updatedByName || pageDoc.author || pageDoc.fullName || pageDoc.updatedBy
+        );
+      }
+
+      const contactMain = await safeGetDoc('contactInfo', 'main');
+      if (contactMain) {
+        consider(
+          contactMain.updatedAt,
+          contactMain.updatedByName || contactMain.fullName || contactMain.updatedBy
+        );
+      }
+
+      const [tablesMetaSnap, planFilesSnap, nrnpImportsSnap, planSnap, phonesSnap] = await Promise.all([
+        safeGetDocs('numberingTablesMeta'),
+        safeGetDocs('numberingPlanFiles'),
+        safeGetDocs('nrnp_imports'),
+        safeGetDocs('numberingPlan'),
+        safeGetDocs('phoneNumbers')
+      ]);
+
+      if (tablesMetaSnap) {
+        tablesMetaSnap.forEach((d) => {
+          const data = d.data() || {};
+          consider(data.updatedAt, data.uploadedBy || data.updatedByName);
+        });
+      }
+      if (planFilesSnap) {
+        planFilesSnap.forEach((d) => {
+          const data = d.data() || {};
+          consider(data.uploadedAt, data.uploadedBy || data.updatedByName);
+        });
+      }
+      if (nrnpImportsSnap) {
+        nrnpImportsSnap.forEach((d) => {
+          const data = d.data() || {};
+          consider(data.importedAt || data.updatedAt, data.uploadedBy);
+        });
+      }
+      if (planSnap) {
+        planSnap.forEach((d) => {
+          const data = d.data() || {};
+          consider(data.updatedAt, data.updatedByName || data.updatedBy);
+        });
+      }
+      if (phonesSnap) {
+        phonesSnap.forEach((d) => {
+          const data = d.data() || {};
+          consider(data.updatedAt, data.addedBy || data.updatedByName);
+        });
+      }
+
+      if (bestTs) {
+        bar.textContent = `Ostatnia aktualizacja: ${formatDateTimePl(bestTs)}${bestAuthor ? ` · autor: ${bestAuthor}` : ''}`;
+      } else {
+        bar.textContent = 'Ostatnia aktualizacja: brak zapisanych aktualizacji w bazie';
+      }
+    }
+
+    loadLatestUpdate();
+  </script>
+</body>
+</html>

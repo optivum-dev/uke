@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dostawca usług - Urząd Komunikacji Elektronicznej</title>
+  <link rel="icon" type="image/png" href="apple-icon-114x114.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <!-- NAGŁÓWEK SERWISU -->
+    <header>
+      <div class="brand-group">
+        <a href="/uke/" class="bip-logo" title="Biuletyn Informacji Publicznej">
+          <img src="logo-bip.png" alt="Logo BIP - Biuletyn Informacji Publicznej" height="46">
+        </a>
+
+        <a href="/uke/" class="uke-logo-link" title="Urząd Komunikacji Elektronicznej">
+          <img src="logo-uke.png" alt="Logo UKE" height="44">
+        </a>
+
+        <div class="brand-divider"></div>
+
+        <div class="office-title">Urząd Komunikacji Elektronicznej</div>
+      </div>
+    </header>
+
+    <!-- ZAKŁADKI PO LEWEJ + TREŚĆ GŁÓWNA -->
+    <div class="page-body">
+      <aside class="sidebar" aria-label="Zakładki informacyjne">
+        <ul class="sidebar-nav">
+          <li class="sidebar-item-group">
+            <div class="sidebar-parent-row">
+              <a href="#dostawca-uslug" id="navProviderLink" class="sidebar-link active" aria-current="page">
+                <span>Dostawca usług</span>
+              </a>
+              <button
+                type="button"
+                id="toggleProviderSubmenuBtn"
+                class="sidebar-expand-btn expanded"
+                aria-expanded="true"
+                aria-controls="providerSubmenu"
+                title="Rozwiń lub zwiń podzakładki"
+              >&#9662;</button>
+            </div>
+            <ul id="providerSubmenu" class="sidebar-submenu open">
+              <li>
+                <a href="#tablica-numeracji" id="navNumberingTableLink" class="sidebar-sublink">
+                  <span>Tablica numeracji</span>
+                  <span>&rsaquo;</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <a href="polityka-prywatnosci" class="sidebar-link">
+              <span>Polityka prywatności</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="warunki-korzystania" class="sidebar-link">
+              <span>Warunki korzystania</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="rodo" class="sidebar-link">
+              <span>RODO</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="kontakt" class="sidebar-link">
+              <span>Kontakt</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="#komunikaty" id="navAnnouncementsLink" class="sidebar-link" onclick="goToAnnouncements(event)">
+              <span>Komunikaty</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <!-- WIDOK 1: DOSTAWCA USŁUG -->
+        <div id="viewProvider" class="main-view active">
+          <h1 class="page-title">Dostawca usług</h1>
+
+          <p class="description-text">
+            Dane pochodzą z systemu Platforma Lokalizacyjno-Informacyjna z Centralną Bazą Danych (PLI CBD). Jedna z funkcjonalności tego systemu pozwala przedsiębiorcom telekomunikacyjnym na procesowanie przeniesień numerów telefonów. Funkcjonalność ta została uruchomiona dla telefonii ruchomej 26.06.2015 r., a w zakresie telefonii stacjonarnej 2.10.2015 r. Jeżeli wprowadzony numer przenoszony był po tych terminach, wówczas informacja o aktualnym dostawcy usług będzie prawidłowa. Funkcjonalność Centralnej Bazy Danych zawiera również informacje historyczne o przeniesieniach dokonanych przed wymienionymi datami, a przekazane przez samych przedsiębiorców telekomunikacyjnych. Jeżeli procesowanie przeniesienia wprowadzonego numeru telefonu było przed datami wymienionymi powyżej i wynik wyszukiwania wskazuje na niewłaściwego dostawcę usług, należy w takim przypadku zwrócić się do swojego dostawcy z prośbą o podjęcie działań zmierzających do dokonania w bazie korekty.
+          </p>
+
+          <p class="description-text">
+            Wyszukiwanie Dostawcy usług dla danego numeru telefonu jest aktualne na dzień wyszukiwania. Dane zmieniają się raz na dobę w nocy.
+          </p>
+
+          <div class="db-status-note">
+            Stan bazy danych na dzień: <strong id="dbDate">30.11.2026 r.</strong>
+          </div>
+
+          <section class="search-section" aria-label="Wyszukiwarka dostawcy usług dla numeru telefonu">
+            <form id="searchForm" novalidate>
+              <label for="phoneInput" class="search-label">Numer telefonu</label>
+
+              <div class="search-form-row">
+                <div class="input-wrapper">
+                  <input
+                    type="text"
+                    id="phoneInput"
+                    class="phone-input"
+                    placeholder="Wprowadź 9-cyfrowy numer lub kod NRNP"
+                    maxlength="18"
+                    autocomplete="off"
+                    aria-describedby="resultBox resultMeta"
+                  >
+                  <button
+                    type="button"
+                    id="clearInputBtn"
+                    class="clear-input-btn"
+                    title="Wyczyść pole"
+                    aria-label="Wyczyść pole numeru telefonu"
+                  >&times;</button>
+                </div>
+
+                <button type="submit" class="submit-btn">Sprawdź</button>
+              </div>
+            </form>
+
+            <div class="result-wrapper">
+              <div id="resultBox" class="result-box" aria-live="polite"></div>
+              <button type="button" id="copyResultBtn" class="copy-btn" title="Kopiuj wynik do schowka">
+                <span id="copyBtnText">Kopiuj wynik</span>
+              </button>
+            </div>
+
+            <div id="resultMeta" class="result-meta" aria-live="polite"></div>
+
+            <div id="portabilityAlert" class="portability-alert" role="note">
+              <strong>Uwaga:</strong> Numer mógł zostać przeniesiony pomiędzy sieciami operatorów. Weryfikacja opiera się na aktualnych wpisach w bazie PLI CBD oraz planie numeracyjnym.
+            </div>
+
+            <div id="historyPanel" class="history-panel" aria-label="Ostatnio sprawdzane numery">
+              <div class="history-header">
+                <span class="history-title">Ostatnio sprawdzane numery</span>
+                <button type="button" id="clearHistoryBtn" class="clear-history-btn">Wyczyść historię</button>
+              </div>
+              <ul id="historyList" class="history-list"></ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- WIDOK 2: TABLICA NUMERACJI (PODZAKŁADKA) -->
+        <div id="viewNumberingTable" class="main-view" style="display: none;">
+          <h1 class="page-title">Tablica numeracji</h1>
+
+          <p class="description-text">
+            Tablice Zagospodarowania Numeracji (TZN) prowadzone przez Prezesa Urzędu Komunikacji Elektronicznej. Poniżej znajdują się oddzielne zestawienia tabelaryczne pogrupowane według kategorii sieci i usług telekomunikacyjnych.
+          </p>
+
+          <div class="nt-toolbar">
+            <input
+              type="text"
+              id="ntGlobalFilterInput"
+              class="text-input nt-filter-input"
+              placeholder="Szukaj we wszystkich tablicach (numer, zakres, operator, strefa, kod)..."
+            >
+            <button type="button" id="ntExpandAllBtn" class="secondary-btn">Rozwiń wszystkie</button>
+            <button type="button" id="ntCollapseAllBtn" class="secondary-btn">Zwiń wszystkie</button>
+            <button type="button" id="ntRefreshBtn" class="submit-btn">Odśwież dane</button>
+          </div>
+
+          <div id="ntLoadingNote" class="db-status-note" style="margin-bottom: 16px;">
+            Ładowanie tablic numeracji z bazy danych...
+          </div>
+
+          <div id="numberingTablesContainer" class="nt-accordion-list"></div>
+        </div>
+
+        <!-- WIDOK 3: KOMUNIKATY -->
+        <div id="viewAnnouncements" class="main-view" style="display: none;">
+          <h1 class="page-title">Komunikaty</h1>
+
+          <p class="description-text">
+            Aktualne komunikaty i ogłoszenia publikowane dla użytkowników serwisu. Komunikaty z ustawionym czasem wygaśnięcia znikają automatycznie po upływie określonego terminu.
+          </p>
+
+          <div class="contact-toolbar">
+            <span id="announcementsMetaText">Ładowanie komunikatów...</span>
+            <button type="button" id="refreshPublicAnnouncementsBtn" class="refresh-btn">Odśwież komunikaty</button>
+          </div>
+
+          <div id="publicAnnouncementsContainer" class="nt-accordion-list">
+            <div class="contact-empty-state">Trwa pobieranie komunikatów z bazy danych...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- STOPKA -->
+    <footer>
+      <div class="footer-left">
+        <span>&copy; <span id="currentYear"></span> UKE</span>
+        <span class="footer-sep">|</span>
+        <a href="login-uke-gov" class="footer-auth-link">Panel deweloperów (logowanie / rejestracja)</a>
+      </div>
+      <button type="button" id="openCookieBtn" class="cookie-settings-link">Ustawienia plików cookies</button>
+    </footer>
+  </div>
+
+  <!-- BANER PLIKÓW COOKIES -->
+  <div id="cookieBanner" class="cookie-banner" role="region" aria-label="Informacja o plikach cookies">
+    <div class="cookie-inner">
+      <div class="cookie-title">Informacja o plikach cookies</div>
+      <p class="cookie-desc">
+        Serwis Urzędu Komunikacji Elektronicznej wykorzystuje pliki cookies w celu zapewnienia prawidłowego działania wyszukiwarki numerów, zapamiętania preferencji użytkownika oraz prowadzenia anonimowych statystyk odwiedzin.
+      </p>
+
+      <div id="cookieDetails" class="cookie-details">
+        <label class="cookie-option">
+          <input type="checkbox" checked disabled>
+          <span><strong>Niezbędne (techniczne)</strong> – konieczne do prawidłowego wyświetlania strony i działania formularza wyszukiwania (zawsze aktywne).</span>
+        </label>
+        <label class="cookie-option">
+          <input type="checkbox" id="cookieAnalytics">
+          <span><strong>Analityczne i statystyczne</strong> – pomagają nam analizować obciążenie wyszukiwarki PLI CBD oraz poprawiać jej wydajność.</span>
+        </label>
+      </div>
+
+      <div class="cookie-actions">
+        <button type="button" id="cookieAcceptAllBtn" class="cookie-btn cookie-btn-primary">Akceptuję wszystkie</button>
+        <button type="button" id="cookieEssentialBtn" class="cookie-btn cookie-btn-secondary">Tylko niezbędne</button>
+        <button type="button" id="saveCustomBtn" class="cookie-btn cookie-btn-secondary" style="display: none;">Zapisz wybrane</button>
+        <button type="button" id="cookieDetailsToggleBtn" class="cookie-btn cookie-btn-link">Ustawienia szczegółowe</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function ensureFooterYear() {
+      const yearEl = document.getElementById('currentYear');
+      if (yearEl && !yearEl.textContent.trim()) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+    })();
+
+    function goToAnnouncements(event) {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      const pathname = window.location.pathname || '/';
+      const baseDir = pathname.endsWith('/')
+        ? pathname
+        : pathname.slice(0, pathname.lastIndexOf('/') + 1);
+      window.location.href = `${baseDir}#komunikaty`;
+    }
+
+    window.goToAnnouncements = goToAnnouncements;
+  </script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
