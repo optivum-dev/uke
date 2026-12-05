@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warunki korzystania - Urząd Komunikacji Elektronicznej</title>
+  <link rel="icon" type="image/png" href="apple-icon-114x114.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand-group">
+        <a href="/uke/" class="bip-logo" title="Biuletyn Informacji Publicznej">
+          <img src="logo-bip.png" alt="Logo BIP - Biuletyn Informacji Publicznej" height="46">
+        </a>
+
+        <a href="/uke/" class="uke-logo-link" title="Urząd Komunikacji Elektronicznej">
+          <img src="logo-uke.png" alt="Logo UKE" height="44">
+        </a>
+
+        <div class="brand-divider"></div>
+        <div class="office-title">Urząd Komunikacji Elektronicznej</div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <aside class="sidebar" aria-label="Zakładki informacyjne">
+        <ul class="sidebar-nav">
+          <li>
+            <a href="/uke/" class="sidebar-link">
+              <span>Dostawca usług</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="polityka-prywatnosci" class="sidebar-link">
+              <span>Polityka prywatności</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="warunki-korzystania" class="sidebar-link active" aria-current="page">
+              <span>Warunki korzystania</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="rodo" class="sidebar-link">
+              <span>RODO</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="kontakt" class="sidebar-link">
+              <span>Kontakt</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+          <li>
+            <a href="/uke/#komunikaty" class="sidebar-link" onclick="goToAnnouncements(event)">
+              <span>Komunikaty</span>
+              <span>&rsaquo;</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="main-content">
+        <div class="uke-kicker">Regulamin serwisu</div>
+        <h1 class="page-title">Warunki korzystania z serwisu</h1>
+        <div id="lastUpdateBar" class="doc-meta-bar">Ostatnia aktualizacja: pobieranie...</div>
+
+        <p class="description-text">
+          Korzystając z niniejszego serwisu oraz udostępnionych narzędzi wyszukiwania dostawcy usług i przeglądania tablic numeracji, użytkownik akceptuje poniższe warunki korzystania.
+        </p>
+
+        <h2 class="section-heading">1. Przeznaczenie i charakter informacji</h2>
+        <p class="description-text">
+          Serwis ma charakter informacyjny. Wyniki wyszukiwania wskazujące dostawcę usług dla podanego numeru telefonu lub kodu NRNP prezentowane są według stanu aktualnego na moment zapytania oraz zgodnie z posiadanymi zestawieniami danych i aktualizacjami bazy.
+        </p>
+        <div class="info-callout">
+          W przypadku numerów przenoszonych pomiędzy sieciami operatorów lub nieaktualnych wpisów w bazie należy kierować zgłoszenia zgodnie z procedurą opisaną w zakładce <a href="/uke/">Dostawca usług</a>.
+        </div>
+
+        <h2 class="section-heading">2. Zasady prawidłowego korzystania z serwisu</h2>
+        <ul class="doc-list">
+          <li>Użytkownik zobowiązuje się do korzystania z serwisu zgodnie z obowiązującymi przepisami prawa oraz z poszanowaniem zasad bezpieczeństwa teleinformatycznego.</li>
+          <li>Zabronione jest podejmowanie działań zmierzających do zakłócenia pracy serwisu, przeciążania jego zasobów (w tym poprzez zautomatyzowane masowe odpytywanie) lub obchodzenia zabezpieczeń technicznych.</li>
+          <li>Udostępniane zestawienia i informacje należy wykorzystywać z poszanowaniem praw autorskich oraz przepisów dotyczących ponownego wykorzystywania informacji sektora publicznego.</li>
+        </ul>
+
+        <h2 class="section-heading">3. Dostępność i modyfikacje serwisu</h2>
+        <p class="description-text">
+          Dokładamy starań, aby serwis działał w sposób ciągły i niezawodny, jednak zastrzegamy możliwość czasowych przerw technicznych, aktualizacji danych lub zmian funkcjonalnych bez wcześniejszego uprzedzenia.
+        </p>
+      </main>
+    </div>
+
+    <footer>
+      <div class="footer-left">
+        <span>&copy; <span id="currentYear"></span> UKE</span>
+      </div>
+      <button type="button" class="cookie-settings-link" onclick="openCookieBanner()">Ustawienia plików cookies</button>
+    </footer>
+  </div>
+
+  <div id="cookieBanner" class="cookie-banner" role="region" aria-label="Informacja o plikach cookies">
+    <div class="cookie-inner">
+      <div class="cookie-title">Informacja o plikach cookies</div>
+      <p class="cookie-desc">
+        Serwis Urzędu Komunikacji Elektronicznej wykorzystuje pliki cookies w celu zapewnienia prawidłowego działania wyszukiwarki numerów, zapamiętania preferencji użytkownika oraz prowadzenia anonimowych statystyk odwiedzin.
+      </p>
+      <div id="cookieDetails" class="cookie-details">
+        <label class="cookie-option">
+          <input type="checkbox" checked disabled>
+          <span><strong>Niezbędne (techniczne)</strong> – konieczne do prawidłowego wyświetlania strony i działania formularza wyszukiwania (zawsze aktywne).</span>
+        </label>
+        <label class="cookie-option">
+          <input type="checkbox" id="cookieAnalytics">
+          <span><strong>Analityczne i statystyczne</strong> – pomagają nam analizować obciążenie wyszukiwarki PLI CBD oraz poprawiać jej wydajność.</span>
+        </label>
+      </div>
+      <div class="cookie-actions">
+        <button type="button" class="cookie-btn cookie-btn-primary" onclick="saveCookies('all')">Akceptuję wszystkie</button>
+        <button type="button" id="cookieEssentialBtn" class="cookie-btn cookie-btn-secondary" onclick="saveCookies('essential')">Tylko niezbędne</button>
+        <button type="button" id="saveCustomBtn" class="cookie-btn cookie-btn-secondary" style="display: none;" onclick="saveCookies('custom')">Zapisz wybrane</button>
+        <button type="button" id="cookieDetailsToggleBtn" class="cookie-btn cookie-btn-link" onclick="toggleCookieDetails()">Ustawienia szczegółowe</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToAnnouncements(event) {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      const pathname = window.location.pathname || '/';
+      const baseDir = pathname.endsWith('/')
+        ? pathname
+        : pathname.slice(0, pathname.lastIndexOf('/') + 1);
+      window.location.href = `${baseDir}#komunikaty`;
+    }
+
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    const COOKIE_STORAGE_KEY = 'uke_cookie_consent_v1';
+
+    function initCookieBanner() {
+      const saved = localStorage.getItem(COOKIE_STORAGE_KEY);
+      if (!saved) {
+        document.getElementById('cookieBanner').classList.add('visible');
+      } else {
+        try {
+          document.getElementById('cookieAnalytics').checked = Boolean(JSON.parse(saved).analytics);
+        } catch (e) {
+          document.getElementById('cookieBanner').classList.add('visible');
+        }
+      }
+    }
+
+    function toggleCookieDetails() {
+      const details = document.getElementById('cookieDetails');
+      const saveCustomBtn = document.getElementById('saveCustomBtn');
+      const isOpen = details.classList.toggle('open');
+      saveCustomBtn.style.display = isOpen ? 'inline-block' : 'none';
+    }
+
+    function saveCookies(mode) {
+      let analytics = false;
+      if (mode === 'all') {
+        analytics = true;
+        document.getElementById('cookieAnalytics').checked = true;
+      } else if (mode === 'custom') {
+        analytics = document.getElementById('cookieAnalytics').checked;
+      } else {
+        document.getElementById('cookieAnalytics').checked = false;
+      }
+      localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify({ essential: true, analytics, timestamp: new Date().toISOString() }));
+      document.getElementById('cookieBanner').classList.remove('visible');
+    }
+
+    function openCookieBanner() {
+      document.getElementById('cookieBanner').classList.add('visible');
+    }
+
+    initCookieBanner();
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      getDocs
+    } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyDb_vhwUibPrC9GnXt9zIiE_kQq0BQSCew',
+      authDomain: 'uke-gov.firebaseapp.com',
+      projectId: 'uke-gov',
+      storageBucket: 'uke-gov.firebasestorage.app',
+      messagingSenderId: '933965002530',
+      appId: '1:933965002530:web:af0944d455973c232e977b'
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    function parseValidTimestamp(rawValue) {
+      if (!rawValue) return null;
+      if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
+        return rawValue > 0 ? rawValue : null;
+      }
+      if (typeof rawValue === 'object' && typeof rawValue.toDate === 'function') {
+        const d = rawValue.toDate();
+        const ts = d instanceof Date ? d.getTime() : NaN;
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+      if (rawValue instanceof Date) {
+        const ts = rawValue.getTime();
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+      const str = String(rawValue).trim();
+      if (!str) return null;
+
+      const plMatch = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:,?\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (plMatch) {
+        const dt = new Date(
+          Number(plMatch[3]),
+          Number(plMatch[2]) - 1,
+          Number(plMatch[1]),
+          Number(plMatch[4] || 0),
+          Number(plMatch[5] || 0),
+          Number(plMatch[6] || 0)
+        );
+        const ts = dt.getTime();
+        return Number.isFinite(ts) && ts > 0 ? ts : null;
+      }
+
+      const parsed = Date.parse(str);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function formatDateTimePl(ts) {
+      if (!ts) return '';
+      return new Date(ts).toLocaleString('pl-PL', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function normalizeAuthor(raw) {
+      return String(raw || '').trim().replace(/\s+/g, ' ');
+    }
+
+    async function hydrateLastUpdateBar() {
+      const bar = document.getElementById('lastUpdateBar');
+      if (!bar) return;
+
+      let bestTs = 0;
+      let bestAuthor = '';
+
+      const consider = (rawTs, rawAuthor) => {
+        const ts = parseValidTimestamp(rawTs);
+        if (!ts) return;
+        if (ts >= bestTs) {
+          bestTs = ts;
+          const cleanAuthor = normalizeAuthor(rawAuthor);
+          if (cleanAuthor) {
+            bestAuthor = cleanAuthor;
+          }
+        }
+      };
+
+      try {
+        if (typeof window.ukeGetContactInfo === 'function') {
+          const info = await window.ukeGetContactInfo();
+          if (info) {
+            const ts = parseValidTimestamp(info.resolvedUpdatedAt || info.latestUpdate?.isoDate || info.updatedAt);
+            if (ts) {
+              bestTs = ts;
+            }
+            const auth = normalizeAuthor(info.resolvedAuthor || info.latestUpdate?.author || info.updatedByName || info.fullName || info.updatedBy || '');
+            if (auth) {
+              bestAuthor = auth;
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback do bezpośredniego odczytu
+      }
+
+      const safeGetDocs = async (colName) => {
+        try {
+          return await getDocs(collection(db, colName));
+        } catch (e) {
+          return null;
+        }
+      };
+
+      try {
+        const mainSnap = await getDoc(doc(db, 'contactInfo', 'main'));
+        if (mainSnap.exists()) {
+          const d = mainSnap.data() || {};
+          consider(d.updatedAt, d.updatedByName || d.fullName || d.updatedBy || '');
+        }
+      } catch (e) {
+        // Ignoruj błąd odczytu contactInfo/main
+      }
+
+      const [tablesMetaSnap, planFilesSnap, nrnpImportsSnap, planSnap, phonesSnap] = await Promise.all([
+        safeGetDocs('numberingTablesMeta'),
+        safeGetDocs('numberingPlanFiles'),
+        safeGetDocs('nrnp_imports'),
+        safeGetDocs('numberingPlan'),
+        safeGetDocs('phoneNumbers')
+      ]);
+
+      tablesMetaSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.uploadedBy || data.updatedByName || '');
+      });
+      planFilesSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.uploadedAt, data.uploadedBy || data.updatedByName || '');
+      });
+      nrnpImportsSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.importedAt || data.updatedAt, data.uploadedBy || '');
+      });
+      planSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.updatedByName || data.updatedBy || '');
+      });
+      phonesSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.addedBy || data.updatedByName || '');
+      });
+
+      if (bestTs > 0) {
+        bar.textContent = `Ostatnia aktualizacja: ${formatDateTimePl(bestTs)}${bestAuthor ? ` · autor: ${bestAuthor}` : ''}`;
+      } else {
+        bar.textContent = 'Ostatnia aktualizacja: brak zapisanych danych w bazie';
+      }
+    }
+
+    hydrateLastUpdateBar();
+  </script>
+</body>
+</html>
