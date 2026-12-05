@@ -71,43 +71,32 @@
       </aside>
 
       <main class="main-content">
-        <h1 class="page-title">Warunki korzystania</h1>
+        <div class="uke-kicker">Regulamin serwisu</div>
+        <h1 class="page-title">Warunki korzystania z serwisu</h1>
         <div id="lastUpdateBar" class="doc-meta-bar">Ostatnia aktualizacja: pobieranie...</div>
 
         <p class="description-text">
-          Korzystanie z wyszukiwarki dostawcy usług oraz przeglądanie powiązanych zestawień numeracyjnych w serwisie jest bezpłatne i ma charakter informacyjny. Wyniki prezentowane w serwisie odzwierciedlają aktualny stan danych na dzień wyszukiwania, a dane aktualizowane są co do zasady raz na dobę.
+          Korzystając z niniejszego serwisu oraz udostępnionych narzędzi wyszukiwania dostawcy usług i przeglądania tablic numeracji, użytkownik akceptuje poniższe warunki korzystania.
         </p>
 
-        <h2 class="section-heading">1. Zasady używania wyszukiwarki i tablic numeracji</h2>
-        <ul class="doc-list">
-          <li>Wyszukiwarka służy do sprawdzania przedsiębiorcy telekomunikacyjnego obsługującego wskazany numer telefonu lub kod NRNP na podstawie danych z systemu PLI CBD oraz planów numeracyjnych.</li>
-          <li>Tablice numeracji prezentują uporządkowane zestawienia informacji o zagospodarowaniu numeracji według kategorii sieci i usług telekomunikacyjnych.</li>
-          <li>Niedozwolone jest wykorzystywanie serwisu lub jego elementów do zautomatyzowanego masowego odpytywania, skanowania lub innych działań mogących zakłócić stabilność, bezpieczeństwo lub dostępność usługi dla innych użytkowników.</li>
-        </ul>
-
-        <h2 class="section-heading">2. Przenoszenie numerów i korekta rozbieżności</h2>
+        <h2 class="section-heading">1. Przeznaczenie i charakter informacji</h2>
         <p class="description-text">
-          Mechanizmy przetwarzania przeniesień numerów w systemie PLI CBD zostały uruchomione dla telefonii ruchomej 26.06.2015 r., a dla telefonii stacjonarnej 2.10.2015 r., z uwzględnieniem przekazanych danych historycznych o wcześniejszych przeniesieniach.
+          Serwis ma charakter informacyjny. Wyniki wyszukiwania wskazujące dostawcę usług dla podanego numeru telefonu lub kodu NRNP prezentowane są według stanu aktualnego na moment zapytania oraz zgodnie z posiadanymi zestawieniami danych i aktualizacjami bazy.
         </p>
         <div class="info-callout">
-          Jeżeli przeniesienie numeru miało miejsce przed wskazanymi datami i wynik wyszukiwania wskazuje na nieaktualnego dostawcę usług, należy zwrócić się do swojego dostawcy usług o podjęcie działań zmierzających do dokonania korekty wpisu w bazie.
+          W przypadku numerów przenoszonych pomiędzy sieciami operatorów lub nieaktualnych wpisów w bazie należy kierować zgłoszenia zgodnie z procedurą opisaną w zakładce <a href="/uke/">Dostawca usług</a>.
         </div>
 
-        <h2 class="section-heading">3. Charakter informacji i dostępność serwisu</h2>
+        <h2 class="section-heading">2. Zasady prawidłowego korzystania z serwisu</h2>
         <ul class="doc-list">
-          <li>Informacje wyświetlane na stronie stanowią pomocnicze źródło wiedzy o przydziale lub przeniesieniu numeru i nie zastępują oficjalnych postępowań administracyjnych, decyzji ani indywidualnych rozliczeń międzyoperatorskich.</li>
-          <li>Użytkownik korzysta z serwisu na własną odpowiedzialność, mając na uwadze, że dane prezentowane na ekranie mogą ulegać zmianie wraz z kolejnymi aktualizacjami bazy.</li>
-          <li>Dopuszcza się czasowe ograniczenie lub przerwę w dostępie do wybranych funkcji serwisu w związku z pracami serwisowymi, aktualizacją danych lub względami bezpieczeństwa teleinformatycznego.</li>
+          <li>Użytkownik zobowiązuje się do korzystania z serwisu zgodnie z obowiązującymi przepisami prawa oraz z poszanowaniem zasad bezpieczeństwa teleinformatycznego.</li>
+          <li>Zabronione jest podejmowanie działań zmierzających do zakłócenia pracy serwisu, przeciążania jego zasobów (w tym poprzez zautomatyzowane masowe odpytywanie) lub obchodzenia zabezpieczeń technicznych.</li>
+          <li>Udostępniane zestawienia i informacje należy wykorzystywać z poszanowaniem praw autorskich oraz przepisów dotyczących ponownego wykorzystywania informacji sektora publicznego.</li>
         </ul>
 
-        <h2 class="section-heading">4. Prawa autorskie i powiązane dokumenty</h2>
+        <h2 class="section-heading">3. Dostępność i modyfikacje serwisu</h2>
         <p class="description-text">
-          Układ graficzny, opracowania redakcyjne oraz elementy serwisu podlegają ochronie przewidzianej przepisami prawa. Zasady przetwarzania danych osobowych, wykorzystywania plików cookies oraz dane kontaktowe określają odpowiednio dokumenty <a href="polityka-prywatnosci">Polityka prywatności</a>, <a href="rodo">RODO</a> oraz zakładka <a href="kontakt">Kontakt</a>.
-        </p>
-
-        <h2 class="section-heading">5. Zmiany warunków korzystania</h2>
-        <p class="description-text">
-          Treść warunków korzystania może ulegać zmianom wraz z aktualizacją przepisów prawa, zmianami organizacyjnymi lub technicznymi w funkcjonowaniu systemu informacyjnego. Aktualna wersja dokumentu obowiązuje od momentu jej opublikowania w serwisie.
+          Dokładamy starań, aby serwis działał w sposób ciągły i niezawodny, jednak zastrzegamy możliwość czasowych przerw technicznych, aktualizacji danych lub zmian funkcjonalnych bez wcześniejszego uprzedzenia.
         </p>
       </main>
     </div>
@@ -158,6 +147,7 @@
     }
 
     document.getElementById('currentYear').textContent = new Date().getFullYear();
+
     const COOKIE_STORAGE_KEY = 'uke_cookie_consent_v1';
 
     function initCookieBanner() {
@@ -203,7 +193,13 @@
 
   <script type="module">
     import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-    import { getFirestore, collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      getDocs
+    } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyDb_vhwUibPrC9GnXt9zIiE_kQq0BQSCew',
@@ -217,11 +213,7 @@
     const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    function normalizeText(raw) {
-      return String(raw || '').trim().replace(/\s+/g, ' ');
-    }
-
-    function parseTimestamp(rawValue) {
+    function parseValidTimestamp(rawValue) {
       if (!rawValue) return null;
       if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
         return rawValue > 0 ? rawValue : null;
@@ -237,17 +229,21 @@
       }
       const str = String(rawValue).trim();
       if (!str) return null;
+
       const plMatch = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:,?\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
       if (plMatch) {
-        const day = Number(plMatch[1]);
-        const month = Number(plMatch[2]) - 1;
-        const year = Number(plMatch[3]);
-        const hour = Number(plMatch[4] || 0);
-        const min = Number(plMatch[5] || 0);
-        const sec = Number(plMatch[6] || 0);
-        const ts = new Date(year, month, day, hour, min, sec).getTime();
+        const dt = new Date(
+          Number(plMatch[3]),
+          Number(plMatch[2]) - 1,
+          Number(plMatch[1]),
+          Number(plMatch[4] || 0),
+          Number(plMatch[5] || 0),
+          Number(plMatch[6] || 0)
+        );
+        const ts = dt.getTime();
         return Number.isFinite(ts) && ts > 0 ? ts : null;
       }
+
       const parsed = Date.parse(str);
       return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
     }
@@ -264,24 +260,11 @@
       });
     }
 
-    async function safeGetDoc(colName, docId) {
-      try {
-        const snap = await getDoc(doc(db, colName, docId));
-        return snap.exists() ? { id: snap.id, ...snap.data() } : null;
-      } catch (e) {
-        return null;
-      }
+    function normalizeAuthor(raw) {
+      return String(raw || '').trim().replace(/\s+/g, ' ');
     }
 
-    async function safeGetDocs(colName) {
-      try {
-        return await getDocs(collection(db, colName));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function loadLatestUpdate() {
+    async function hydrateLastUpdateBar() {
       const bar = document.getElementById('lastUpdateBar');
       if (!bar) return;
 
@@ -289,29 +272,51 @@
       let bestAuthor = '';
 
       const consider = (rawTs, rawAuthor) => {
-        const ts = parseTimestamp(rawTs);
+        const ts = parseValidTimestamp(rawTs);
         if (!ts) return;
         if (ts >= bestTs) {
           bestTs = ts;
-          const cleanAuthor = normalizeText(rawAuthor);
-          if (cleanAuthor) bestAuthor = cleanAuthor;
+          const cleanAuthor = normalizeAuthor(rawAuthor);
+          if (cleanAuthor) {
+            bestAuthor = cleanAuthor;
+          }
         }
       };
 
-      const pageDoc = await safeGetDoc('legalPages', 'terms-of-use');
-      if (pageDoc) {
-        consider(
-          pageDoc.updatedAt || pageDoc.lastUpdatedAt || pageDoc.modifiedAt,
-          pageDoc.updatedByName || pageDoc.author || pageDoc.fullName || pageDoc.updatedBy
-        );
+      try {
+        if (typeof window.ukeGetContactInfo === 'function') {
+          const info = await window.ukeGetContactInfo();
+          if (info) {
+            const ts = parseValidTimestamp(info.resolvedUpdatedAt || info.latestUpdate?.isoDate || info.updatedAt);
+            if (ts) {
+              bestTs = ts;
+            }
+            const auth = normalizeAuthor(info.resolvedAuthor || info.latestUpdate?.author || info.updatedByName || info.fullName || info.updatedBy || '');
+            if (auth) {
+              bestAuthor = auth;
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback do bezpośredniego odczytu
       }
 
-      const contactMain = await safeGetDoc('contactInfo', 'main');
-      if (contactMain) {
-        consider(
-          contactMain.updatedAt,
-          contactMain.updatedByName || contactMain.fullName || contactMain.updatedBy
-        );
+      const safeGetDocs = async (colName) => {
+        try {
+          return await getDocs(collection(db, colName));
+        } catch (e) {
+          return null;
+        }
+      };
+
+      try {
+        const mainSnap = await getDoc(doc(db, 'contactInfo', 'main'));
+        if (mainSnap.exists()) {
+          const d = mainSnap.data() || {};
+          consider(d.updatedAt, d.updatedByName || d.fullName || d.updatedBy || '');
+        }
+      } catch (e) {
+        // Ignoruj błąd odczytu contactInfo/main
       }
 
       const [tablesMetaSnap, planFilesSnap, nrnpImportsSnap, planSnap, phonesSnap] = await Promise.all([
@@ -322,45 +327,35 @@
         safeGetDocs('phoneNumbers')
       ]);
 
-      if (tablesMetaSnap) {
-        tablesMetaSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.updatedAt, data.uploadedBy || data.updatedByName);
-        });
-      }
-      if (planFilesSnap) {
-        planFilesSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.uploadedAt, data.uploadedBy || data.updatedByName);
-        });
-      }
-      if (nrnpImportsSnap) {
-        nrnpImportsSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.importedAt || data.updatedAt, data.uploadedBy);
-        });
-      }
-      if (planSnap) {
-        planSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.updatedAt, data.updatedByName || data.updatedBy);
-        });
-      }
-      if (phonesSnap) {
-        phonesSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.updatedAt, data.addedBy || data.updatedByName);
-        });
-      }
+      tablesMetaSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.uploadedBy || data.updatedByName || '');
+      });
+      planFilesSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.uploadedAt, data.uploadedBy || data.updatedByName || '');
+      });
+      nrnpImportsSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.importedAt || data.updatedAt, data.uploadedBy || '');
+      });
+      planSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.updatedByName || data.updatedBy || '');
+      });
+      phonesSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.addedBy || data.updatedByName || '');
+      });
 
-      if (bestTs) {
+      if (bestTs > 0) {
         bar.textContent = `Ostatnia aktualizacja: ${formatDateTimePl(bestTs)}${bestAuthor ? ` · autor: ${bestAuthor}` : ''}`;
       } else {
-        bar.textContent = 'Ostatnia aktualizacja: brak zapisanych aktualizacji w bazie';
+        bar.textContent = 'Ostatnia aktualizacja: brak zapisanych danych w bazie';
       }
     }
 
-    loadLatestUpdate();
+    hydrateLastUpdateBar();
   </script>
 </body>
 </html>
