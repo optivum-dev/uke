@@ -12,17 +12,17 @@
   <style>
     .auth-mode-banner {
       margin-bottom: 16px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       background-color: #f2f6fc;
       border-left: 3px solid #15418c;
-      border-radius: 0 3px 3px 0;
+      border-radius: 0 6px 6px 0;
       font-size: 13px;
       color: #2c3e58;
     }
     .role-badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-size: 12px;
       font-weight: 700;
       border: 1px solid transparent;
@@ -45,7 +45,7 @@
     .status-badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-size: 12px;
       font-weight: 600;
     }
@@ -78,11 +78,12 @@
     }
     .stats-chart-card {
       background-color: #ffffff;
-      border: 1px solid #d4dae3;
-      border-radius: 3px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(16, 36, 72, 0.04);
+      border: 1px solid #dde2ea;
+      border-top: 3px solid #15418c;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 36, 74, 0.05);
     }
     .stats-chart-canvas {
       width: 100%;
@@ -92,7 +93,7 @@
       display: inline-block;
       width: 18px;
       height: 18px;
-      border-radius: 3px;
+      border-radius: 4px;
       border: 1px solid rgba(0, 0, 0, 0.16);
       vertical-align: middle;
     }
@@ -107,13 +108,13 @@
       gap: 8px;
       min-width: 230px;
       height: 35px;
-      padding: 0 10px;
+      padding: 0 11px;
       font-size: 13px;
       font-family: inherit;
       background-color: #ffffff;
       color: #1f2937;
-      border: 1px solid #b8c2cf;
-      border-radius: 3px;
+      border: 1px solid #c4cbd6;
+      border-radius: 6px;
       cursor: pointer;
       transition: border-color 0.15s ease;
     }
@@ -129,9 +130,9 @@
       min-width: 310px;
       max-width: 380px;
       background-color: #ffffff;
-      border: 1px solid #b8c2cf;
-      border-radius: 4px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      border: 1px solid #c4cbd6;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
       padding: 8px;
     }
     .multi-select-menu.open {
@@ -154,7 +155,7 @@
       padding: 3px 8px;
       font-size: 11px;
       font-weight: 600;
-      border-radius: 3px;
+      border-radius: 4px;
       border: 1px solid #cbd5e1;
       background-color: #f8fafc;
       color: #1e293b;
@@ -175,7 +176,7 @@
       align-items: center;
       gap: 8px;
       padding: 5px 6px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-size: 12px;
       color: #111827;
       cursor: pointer;
@@ -229,7 +230,7 @@
     .ann-priority-badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 3px;
+      border-radius: 4px;
       font-size: 11.5px;
       font-weight: 700;
     }
@@ -3917,7 +3918,7 @@
         const ctx = operatorsChartCanvas.getContext('2d');
         const dpr = window.devicePixelRatio || 1;
         const rect = operatorsChartCanvas.getBoundingClientRect();
-        const width = Math.max(320, rect.width || (operatorsChartCanvas.parentElement ? operatorsChartCanvas.parentElement.clientWidth - 28 : 600));
+        const width = Math.max(320, rect.width || (operatorsChartCanvas.parentElement ? operatorsChartCanvas.parentElement.clientWidth - 32 : 600));
         const height = 300;
 
         operatorsChartCanvas.width = Math.round(width * dpr);
