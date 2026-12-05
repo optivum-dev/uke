@@ -71,6 +71,7 @@
       </aside>
 
       <main class="main-content">
+        <div class="uke-kicker">Dokument informacyjny</div>
         <h1 class="page-title">Polityka prywatności</h1>
         <div id="lastUpdateBar" class="doc-meta-bar">Ostatnia aktualizacja: pobieranie...</div>
 
@@ -154,6 +155,7 @@
     }
 
     document.getElementById('currentYear').textContent = new Date().getFullYear();
+
     const COOKIE_STORAGE_KEY = 'uke_cookie_consent_v1';
 
     function initCookieBanner() {
@@ -199,7 +201,13 @@
 
   <script type="module">
     import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-    import { getFirestore, collection, doc, getDoc, getDocs } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      getDocs
+    } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
     const firebaseConfig = {
       apiKey: 'AIzaSyDb_vhwUibPrC9GnXt9zIiE_kQq0BQSCew',
@@ -213,11 +221,7 @@
     const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    function normalizeText(raw) {
-      return String(raw || '').trim().replace(/\s+/g, ' ');
-    }
-
-    function parseTimestamp(rawValue) {
+    function parseValidTimestamp(rawValue) {
       if (!rawValue) return null;
       if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
         return rawValue > 0 ? rawValue : null;
@@ -233,17 +237,21 @@
       }
       const str = String(rawValue).trim();
       if (!str) return null;
+
       const plMatch = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:,?\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
       if (plMatch) {
-        const day = Number(plMatch[1]);
-        const month = Number(plMatch[2]) - 1;
-        const year = Number(plMatch[3]);
-        const hour = Number(plMatch[4] || 0);
-        const min = Number(plMatch[5] || 0);
-        const sec = Number(plMatch[6] || 0);
-        const ts = new Date(year, month, day, hour, min, sec).getTime();
+        const dt = new Date(
+          Number(plMatch[3]),
+          Number(plMatch[2]) - 1,
+          Number(plMatch[1]),
+          Number(plMatch[4] || 0),
+          Number(plMatch[5] || 0),
+          Number(plMatch[6] || 0)
+        );
+        const ts = dt.getTime();
         return Number.isFinite(ts) && ts > 0 ? ts : null;
       }
+
       const parsed = Date.parse(str);
       return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
     }
@@ -260,24 +268,11 @@
       });
     }
 
-    async function safeGetDoc(colName, docId) {
-      try {
-        const snap = await getDoc(doc(db, colName, docId));
-        return snap.exists() ? { id: snap.id, ...snap.data() } : null;
-      } catch (e) {
-        return null;
-      }
+    function normalizeAuthor(raw) {
+      return String(raw || '').trim().replace(/\s+/g, ' ');
     }
 
-    async function safeGetDocs(colName) {
-      try {
-        return await getDocs(collection(db, colName));
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function loadLatestUpdate() {
+    async function hydrateLastUpdateBar() {
       const bar = document.getElementById('lastUpdateBar');
       if (!bar) return;
 
@@ -285,29 +280,51 @@
       let bestAuthor = '';
 
       const consider = (rawTs, rawAuthor) => {
-        const ts = parseTimestamp(rawTs);
+        const ts = parseValidTimestamp(rawTs);
         if (!ts) return;
         if (ts >= bestTs) {
           bestTs = ts;
-          const cleanAuthor = normalizeText(rawAuthor);
-          if (cleanAuthor) bestAuthor = cleanAuthor;
+          const cleanAuthor = normalizeAuthor(rawAuthor);
+          if (cleanAuthor) {
+            bestAuthor = cleanAuthor;
+          }
         }
       };
 
-      const pageDoc = await safeGetDoc('legalPages', 'privacy-policy');
-      if (pageDoc) {
-        consider(
-          pageDoc.updatedAt || pageDoc.lastUpdatedAt || pageDoc.modifiedAt,
-          pageDoc.updatedByName || pageDoc.author || pageDoc.fullName || pageDoc.updatedBy
-        );
+      try {
+        if (typeof window.ukeGetContactInfo === 'function') {
+          const info = await window.ukeGetContactInfo();
+          if (info) {
+            const ts = parseValidTimestamp(info.resolvedUpdatedAt || info.latestUpdate?.isoDate || info.updatedAt);
+            if (ts) {
+              bestTs = ts;
+            }
+            const auth = normalizeAuthor(info.resolvedAuthor || info.latestUpdate?.author || info.updatedByName || info.fullName || info.updatedBy || '');
+            if (auth) {
+              bestAuthor = auth;
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback do bezpośredniego odczytu
       }
 
-      const contactMain = await safeGetDoc('contactInfo', 'main');
-      if (contactMain) {
-        consider(
-          contactMain.updatedAt,
-          contactMain.updatedByName || contactMain.fullName || contactMain.updatedBy
-        );
+      const safeGetDocs = async (colName) => {
+        try {
+          return await getDocs(collection(db, colName));
+        } catch (e) {
+          return null;
+        }
+      };
+
+      try {
+        const mainSnap = await getDoc(doc(db, 'contactInfo', 'main'));
+        if (mainSnap.exists()) {
+          const d = mainSnap.data() || {};
+          consider(d.updatedAt, d.updatedByName || d.fullName || d.updatedBy || '');
+        }
+      } catch (e) {
+        // Ignoruj błąd odczytu contactInfo/main
       }
 
       const [tablesMetaSnap, planFilesSnap, nrnpImportsSnap, planSnap, phonesSnap] = await Promise.all([
@@ -318,45 +335,35 @@
         safeGetDocs('phoneNumbers')
       ]);
 
-      if (tablesMetaSnap) {
-        tablesMetaSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.updatedAt, data.uploadedBy || data.updatedByName);
-        });
-      }
-      if (planFilesSnap) {
-        planFilesSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.uploadedAt, data.uploadedBy || data.updatedByName);
-        });
-      }
-      if (nrnpImportsSnap) {
-        nrnpImportsSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.importedAt || data.updatedAt, data.uploadedBy);
-        });
-      }
-      if (planSnap) {
-        planSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.updatedAt, data.updatedByName || data.updatedBy);
-        });
-      }
-      if (phonesSnap) {
-        phonesSnap.forEach((d) => {
-          const data = d.data() || {};
-          consider(data.updatedAt, data.addedBy || data.updatedByName);
-        });
-      }
+      tablesMetaSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.uploadedBy || data.updatedByName || '');
+      });
+      planFilesSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.uploadedAt, data.uploadedBy || data.updatedByName || '');
+      });
+      nrnpImportsSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.importedAt || data.updatedAt, data.uploadedBy || '');
+      });
+      planSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.updatedByName || data.updatedBy || '');
+      });
+      phonesSnap?.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.updatedAt, data.addedBy || data.updatedByName || '');
+      });
 
-      if (bestTs) {
+      if (bestTs > 0) {
         bar.textContent = `Ostatnia aktualizacja: ${formatDateTimePl(bestTs)}${bestAuthor ? ` · autor: ${bestAuthor}` : ''}`;
       } else {
-        bar.textContent = 'Ostatnia aktualizacja: brak zapisanych aktualizacji w bazie';
+        bar.textContent = 'Ostatnia aktualizacja: brak zapisanych danych w bazie';
       }
     }
 
-    loadLatestUpdate();
+    hydrateLastUpdateBar();
   </script>
 </body>
 </html>
