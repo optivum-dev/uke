@@ -103,6 +103,7 @@ const PLAN_RULES_TTL_MS = 10 * 60 * 1000;   // 10 minut dla planu numeracji
 const PHONE_LOOKUP_TTL_MS = 5 * 60 * 1000;  // 5 minut dla pojedynczych numerów / NRNP
 const TABLES_TTL_MS = 5 * 60 * 1000;        // 5 minut dla tablic numeracji
 const ANNOUNCEMENTS_TTL_MS = 2 * 60 * 1000; // 2 minuty dla komunikatów
+const CONTACT_TTL_MS = 5 * 60 * 1000;       // 5 minut dla danych kontaktowych i oddziałów
 
 const memoryCache = new Map();
 const inFlightRequests = new Map();
@@ -207,6 +208,28 @@ function formatDateTimeShortPl(ts) {
     minute: '2-digit'
   });
 }
+
+// Pomocniczy dostęp do danych kontaktowych oraz oddziałów UKE (contactBranches)
+window.ukeFetchContactData = async function ukeFetchContactData(forceRefresh = false) {
+  if (forceRefresh) {
+    clearMemoryAndSessionCache('contact_main_and_branches');
+  }
+  return cachedRequest('contact_main_and_branches', CONTACT_TTL_MS, async () => {
+    const [mainSnap, branchesSnap] = await Promise.all([
+      getDoc(doc(db, 'contactInfo', 'main')),
+      getDocs(collection(db, 'contactBranches'))
+    ]);
+
+    const mainInfo = mainSnap.exists() ? { id: mainSnap.id, ...(mainSnap.data() || {}) } : null;
+    const branches = [];
+    branchesSnap.forEach((d) => {
+      branches.push({ id: d.id, ...(d.data() || {}) });
+    });
+    branches.sort((a, b) => String(a.orgName || '').localeCompare(String(b.orgName || ''), 'pl'));
+
+    return { mainInfo, branches };
+  });
+};
 
 document.addEventListener('DOMContentLoaded', () => {
   const now = new Date();
