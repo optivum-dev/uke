@@ -56,7 +56,7 @@
             </a>
           </li>
           <li>
-            <a href="kontakt" class="sidebar-link active" aria-current="page">
+            <a href="kontakt" id="sidebarContactLink" class="sidebar-link active" aria-current="page">
               <span>Kontakt</span>
               <span>&rsaquo;</span>
             </a>
@@ -71,7 +71,7 @@
       </aside>
 
       <main class="main-content">
-        <h1 class="page-title">Kontakt</h1>
+        <h1 id="contactPageTitle" class="page-title">Kontakt</h1>
 
         <p class="description-text">
           Dane są aktualne na dzień <strong id="currentDateText"></strong>.
@@ -187,7 +187,7 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
     import {
       getFirestore,
       doc,
@@ -205,13 +205,17 @@
       appId: '1:933965002530:web:af0944d455973c232e977b'
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const contactPageTitle = document.getElementById('contactPageTitle');
     const contactContentContainer = document.getElementById('contactContentContainer');
     const contactMetaText = document.getElementById('contactMetaText');
     const currentDateText = document.getElementById('currentDateText');
     const refreshContactBtn = document.getElementById('refreshContactBtn');
+
+    let loadedMainInfo = null;
+    let loadedBranches = [];
 
     function getFormattedToday() {
       const now = new Date();
@@ -262,6 +266,214 @@
       return String(phone || '').replace(/[^+\d]/g, '');
     }
 
+    function getSelectedBranchIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const qVal = params.get('oddzial');
+      if (qVal) return decodeURIComponent(qVal);
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#oddzial=')) {
+        return decodeURIComponent(hash.slice('#oddzial='.length));
+      }
+      return '';
+    }
+
+    function setSelectedBranchInUrl(branchId) {
+      try {
+        const url = new URL(window.location.href);
+        if (branchId) {
+          url.searchParams.set('oddzial', branchId);
+        } else {
+          url.searchParams.delete('oddzial');
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {
+        // Ignoruj błędy history API
+      }
+    }
+
+    function renderEntityCard(entity, fallbackTitle, isBranch = false) {
+      const addressParts = [entity.street, entity.city].map((s) => String(s || '').trim()).filter(Boolean);
+      const addressHtml = addressParts.length > 0
+        ? escapeHtml(addressParts.join(', '))
+        : '<span style="color:#6b7280;">Nie podano</span>';
+
+      const telHref = sanitizeTelHref(entity.phone);
+      const phoneHtml = entity.phone && String(entity.phone).trim()
+        ? (telHref
+          ? `<a href="tel:${escapeHtml(telHref)}">${escapeHtml(entity.phone)}</a>`
+          : escapeHtml(entity.phone))
+        : '<span style="color:#6b7280;">Nie podano</span>';
+
+      const emailHtml = entity.email && String(entity.email).trim()
+        ? `<a href="mailto:${escapeHtml(entity.email.trim())}">${escapeHtml(entity.email.trim())}</a>`
+        : '<span style="color:#6b7280;">Nie podano</span>';
+
+      const hoursHtml = entity.hours && String(entity.hours).trim()
+        ? escapeHtml(entity.hours.trim())
+        : '<span style="color:#6b7280;">Nie podano</span>';
+
+      const notesHtml = entity.notes && String(entity.notes).trim()
+        ? `
+          <div class="contact-notes-box">
+            <div class="contact-item-label">Dodatkowe informacje / uwagi</div>
+            <div class="contact-item-value">${escapeHtml(entity.notes.trim())}</div>
+          </div>
+        `
+        : '';
+
+      const titleText = entity.orgName && String(entity.orgName).trim()
+        ? String(entity.orgName).trim()
+        : fallbackTitle;
+
+      const badgeHtml = isBranch
+        ? '<span class="branch-tile-badge">Oddział UKE</span>'
+        : '<span class="branch-tile-badge">Centrala / Kontakt</span>';
+
+      return `
+        <div class="contact-card">
+          <div class="contact-org-name">
+            <span>${escapeHtml(titleText)}</span>
+            ${badgeHtml}
+          </div>
+          <div class="contact-grid">
+            <div>
+              <div class="contact-item-label">Adres korespondencyjny / siedziby</div>
+              <div class="contact-item-value">${addressHtml}</div>
+            </div>
+            <div>
+              <div class="contact-item-label">Godziny pracy / przyjmowania interesantów</div>
+              <div class="contact-item-value">${hoursHtml}</div>
+            </div>
+            <div>
+              <div class="contact-item-label">Telefon</div>
+              <div class="contact-item-value">${phoneHtml}</div>
+            </div>
+            <div>
+              <div class="contact-item-label">Adres e-mail</div>
+              <div class="contact-item-value">${emailHtml}</div>
+            </div>
+            ${notesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBranchDetailView(branch) {
+      const branchName = branch.orgName && String(branch.orgName).trim()
+        ? String(branch.orgName).trim()
+        : 'Oddział UKE';
+
+      contactPageTitle.textContent = branchName;
+      document.title = `${branchName} - Kontakt - Urząd Komunikacji Elektronicznej`;
+
+      const updatedStr = formatLastUpdate(branch.updatedAt);
+      const authorStr = resolveAuthorFullName(branch);
+      contactMetaText.textContent = updatedStr || authorStr
+        ? `${updatedStr ? `Ostatnia aktualizacja: ${updatedStr}` : 'Oddział UKE'}${authorStr ? ` · autor: ${authorStr}` : ''}`
+        : `Oddział UKE · ${branch.city || 'Szczegóły oddziału'}`;
+
+      contactContentContainer.innerHTML = `
+        <div class="branch-detail-topbar">
+          <button type="button" id="backToAllBranchesBtn" class="back-branches-btn">&larr; Wszystkie oddziały UKE i kontakt</button>
+        </div>
+        ${renderEntityCard(branch, branchName, true)}
+      `;
+
+      document.getElementById('backToAllBranchesBtn').addEventListener('click', () => {
+        setSelectedBranchInUrl('');
+        renderOverviewView();
+      });
+    }
+
+    function renderOverviewView() {
+      contactPageTitle.textContent = 'Kontakt';
+      document.title = 'Kontakt - Urząd Komunikacji Elektronicznej';
+
+      const info = loadedMainInfo;
+      const hasAnyMainField = info && [
+        info.orgName,
+        info.street,
+        info.city,
+        info.phone,
+        info.email,
+        info.hours,
+        info.notes
+      ].some((v) => Boolean(String(v || '').trim()));
+
+      if (info && hasAnyMainField) {
+        const formattedUpdate = formatLastUpdate(info.updatedAt);
+        const authorFullName = resolveAuthorFullName(info);
+        if (formattedUpdate || authorFullName) {
+          const updatePart = formattedUpdate ? `Ostatnia aktualizacja: ${formattedUpdate}` : 'Ostatnia aktualizacja: brak daty';
+          const authorPart = authorFullName ? ` · autor: ${authorFullName}` : '';
+          contactMetaText.textContent = `${updatePart}${authorPart}`;
+        } else {
+          contactMetaText.textContent = 'Źródło: contactInfo/main';
+        }
+      } else {
+        contactMetaText.textContent = loadedBranches.length > 0
+          ? `Oddziałów UKE w bazie: ${loadedBranches.length}`
+          : 'Brak zapisanych danych w kolekcji contactInfo.';
+      }
+
+      const mainCardHtml = hasAnyMainField
+        ? renderEntityCard(info, 'Dane kontaktowe', false)
+        : `
+          <div class="contact-empty-state">
+            Nie wpisano jeszcze głównych informacji kontaktowych w bazie danych. Zaloguj się w panelu developera i uzupełnij dane w zakładce <strong>Inf. kontaktowe</strong>.
+          </div>
+        `;
+
+      const branchesTilesHtml = loadedBranches.length > 0
+        ? `
+          <div class="branches-grid">
+            ${loadedBranches.map((branch) => {
+              const bName = branch.orgName && String(branch.orgName).trim()
+                ? String(branch.orgName).trim()
+                : 'Oddział UKE';
+              const bCity = [branch.city, branch.street].map((s) => String(s || '').trim()).filter(Boolean).join(' · ');
+              return `
+                <button type="button" class="branch-tile" data-branch-id="${escapeHtml(branch.id)}" title="Zobacz szczegóły oddziału: ${escapeHtml(bName)}">
+                  <div>
+                    <span class="branch-tile-badge">Oddział UKE</span>
+                    <div class="branch-tile-name" style="margin-top: 10px;">${escapeHtml(bName)}</div>
+                    ${bCity ? `<div class="branch-tile-city" style="margin-top: 4px;">${escapeHtml(bCity)}</div>` : ''}
+                  </div>
+                  <div class="branch-tile-cta">Szczegóły oddziału &rsaquo;</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `
+        : `
+          <div class="contact-empty-state">
+            Brak dodanych oddziałów UKE. Możesz dodać oddziały w panelu developera w zakładce <strong>Inf. kontaktowe</strong>.
+          </div>
+        `;
+
+      contactContentContainer.innerHTML = `
+        ${mainCardHtml}
+        <section class="branches-section" aria-label="Oddziały UKE">
+          <div class="branches-header-row">
+            <h2 class="branches-title">Oddziały UKE</h2>
+          </div>
+          ${branchesTilesHtml}
+        </section>
+      `;
+
+      contactContentContainer.querySelectorAll('.branch-tile').forEach((tile) => {
+        tile.addEventListener('click', () => {
+          const id = tile.getAttribute('data-branch-id');
+          const found = loadedBranches.find((b) => String(b.id) === String(id));
+          if (found) {
+            setSelectedBranchInUrl(found.id);
+            renderBranchDetailView(found);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    }
+
     async function loadContactInfo() {
       if (currentDateText) {
         currentDateText.textContent = getFormattedToday();
@@ -270,111 +482,27 @@
       contactContentContainer.innerHTML = '<div class="contact-empty-state">Trwa pobieranie informacji kontaktowych z bazy danych...</div>';
 
       try {
-        let info = null;
         const mainSnap = await getDoc(doc(db, 'contactInfo', 'main'));
-        if (mainSnap.exists()) {
-          info = mainSnap.data();
-        } else {
-          const allSnap = await getDocs(collection(db, 'contactInfo'));
-          if (!allSnap.empty) {
-            info = allSnap.docs[0].data();
+        loadedMainInfo = mainSnap.exists() ? mainSnap.data() : null;
+
+        const branchesSnap = await getDocs(collection(db, 'contactBranches'));
+        const branches = [];
+        branchesSnap.forEach((d) => {
+          branches.push({ id: d.id, ...(d.data() || {}) });
+        });
+        branches.sort((a, b) => String(a.orgName || '').localeCompare(String(b.orgName || ''), 'pl'));
+        loadedBranches = branches;
+
+        const requestedBranchId = getSelectedBranchIdFromUrl();
+        if (requestedBranchId) {
+          const matchedBranch = loadedBranches.find((b) => String(b.id) === String(requestedBranchId));
+          if (matchedBranch) {
+            renderBranchDetailView(matchedBranch);
+            return;
           }
         }
 
-        if (!info) {
-          contactMetaText.textContent = 'Brak zapisanych danych w kolekcji contactInfo.';
-          contactContentContainer.innerHTML = `
-            <div class="contact-empty-state">
-              Nie wpisano jeszcze informacji kontaktowych w bazie danych. Zaloguj się w panelu developera i uzupełnij dane w zakładce <strong>Inf. kontaktowe</strong>.
-            </div>
-          `;
-          return;
-        }
-
-        const hasAnyField = [
-          info.orgName,
-          info.street,
-          info.city,
-          info.phone,
-          info.email,
-          info.hours,
-          info.notes
-        ].some((v) => Boolean(String(v || '').trim()));
-
-        if (!hasAnyField) {
-          contactMetaText.textContent = 'Dokument contactInfo/main jest pusty.';
-          contactContentContainer.innerHTML = `
-            <div class="contact-empty-state">
-              Dokument kontaktowy nie zawiera jeszcze żadnych wypełnionych pól.
-            </div>
-          `;
-          return;
-        }
-
-        const formattedUpdate = formatLastUpdate(info.updatedAt);
-        const authorFullName = resolveAuthorFullName(info);
-
-        if (formattedUpdate || authorFullName) {
-          const updatePart = formattedUpdate ? `Ostatnia aktualizacja: ${formattedUpdate}` : 'Ostatnia aktualizacja: brak daty';
-          const authorPart = authorFullName ? ` · autor: ${authorFullName}` : '';
-          contactMetaText.textContent = `${updatePart}${authorPart}`;
-        } else {
-          contactMetaText.textContent = 'Źródło: contactInfo/main';
-        }
-
-        const addressParts = [info.street, info.city].map((s) => String(s || '').trim()).filter(Boolean);
-        const addressHtml = addressParts.length > 0
-          ? escapeHtml(addressParts.join(', '))
-          : '<span style="color:#6b7280;">Nie podano</span>';
-
-        const telHref = sanitizeTelHref(info.phone);
-        const phoneHtml = info.phone && String(info.phone).trim()
-          ? (telHref
-            ? `<a href="tel:${escapeHtml(telHref)}">${escapeHtml(info.phone)}</a>`
-            : escapeHtml(info.phone))
-          : '<span style="color:#6b7280;">Nie podano</span>';
-
-        const emailHtml = info.email && String(info.email).trim()
-          ? `<a href="mailto:${escapeHtml(info.email.trim())}">${escapeHtml(info.email.trim())}</a>`
-          : '<span style="color:#6b7280;">Nie podano</span>';
-
-        const hoursHtml = info.hours && String(info.hours).trim()
-          ? escapeHtml(info.hours.trim())
-          : '<span style="color:#6b7280;">Nie podano</span>';
-
-        const notesHtml = info.notes && String(info.notes).trim()
-          ? `
-            <div class="contact-notes-box">
-              <div class="contact-item-label">Dodatkowe informacje / uwagi</div>
-              <div class="contact-item-value">${escapeHtml(info.notes.trim())}</div>
-            </div>
-          `
-          : '';
-
-        contactContentContainer.innerHTML = `
-          <div class="contact-card">
-            <div class="contact-org-name">${escapeHtml(info.orgName && info.orgName.trim() ? info.orgName.trim() : 'Dane kontaktowe')}</div>
-            <div class="contact-grid">
-              <div>
-                <div class="contact-item-label">Adres korespondencyjny / siedziby</div>
-                <div class="contact-item-value">${addressHtml}</div>
-              </div>
-              <div>
-                <div class="contact-item-label">Godziny pracy / przyjmowania interesantów</div>
-                <div class="contact-item-value">${hoursHtml}</div>
-              </div>
-              <div>
-                <div class="contact-item-label">Telefon</div>
-                <div class="contact-item-value">${phoneHtml}</div>
-              </div>
-              <div>
-                <div class="contact-item-label">Adres e-mail</div>
-                <div class="contact-item-value">${emailHtml}</div>
-              </div>
-              ${notesHtml}
-            </div>
-          </div>
-        `;
+        renderOverviewView();
       } catch (err) {
         contactMetaText.textContent = 'Błąd połączenia z bazą danych.';
         contactContentContainer.innerHTML = `
@@ -384,6 +512,18 @@
         `;
       }
     }
+
+    window.addEventListener('popstate', () => {
+      const requestedBranchId = getSelectedBranchIdFromUrl();
+      if (requestedBranchId) {
+        const matchedBranch = loadedBranches.find((b) => String(b.id) === String(requestedBranchId));
+        if (matchedBranch) {
+          renderBranchDetailView(matchedBranch);
+          return;
+        }
+      }
+      renderOverviewView();
+    });
 
     refreshContactBtn.addEventListener('click', loadContactInfo);
     loadContactInfo();
