@@ -345,7 +345,7 @@
         <h1 class="page-title">Logowanie i rejestracja konta</h1>
 
         <p class="description-text">
-          Panel dla deweloperów i programistów połączony z bazą danych Firebase (Firestore). Nowo zarejestrowane konta wymagają podania imienia i nazwiska oraz potwierdzenia przez Administratora lub Urzędnika przed pierwszym logowaniem. Po zalogowaniu możesz zarządzać kontami, bazą numerów telefonów, planem numeracji, tablicami danych XML, bazą danych, informacjami kontaktowymi, komunikatami oraz statystykami operatorów.
+          Panel dla deweloperów i programistów połączony z bazą danych Firebase (Firestore). Nowo zarejestrowane konta wymagają podania imienia i nazwiska oraz potwierdzenia przez Administratora lub Urzędnika przed pierwszym logowaniem. Po zalogowaniu możesz zarządzać kontami, bazą numerów telefonów, planem numeracji, tablicami danych XML, bazą danych, informacjami kontaktowymi i oddziałami UKE, komunikatami oraz statystykami operatorów.
         </p>
 
         <section class="auth-section" aria-label="Formularz logowania, rejestracji oraz zarządzania danymi">
@@ -714,7 +714,7 @@
               </div>
             </div>
 
-            <!-- EKRAN 7: INFORMACJE KONTAKTOWE -->
+            <!-- EKRAN 7: INFORMACJE KONTAKTOWE + ODDZIAŁY UKE -->
             <div id="screenContact" class="dev-screen">
               <div class="table-block">
                 <div class="table-block-header">
@@ -805,6 +805,39 @@
                     <div id="contactInfoStatus" class="file-import-status" aria-live="polite"></div>
                   </div>
                 </form>
+
+                <hr style="border: none; border-top: 1px solid #e6ebf2; margin: 26px 0 20px;">
+
+                <div class="table-block-header">
+                  <div>
+                    <h2 class="sub-heading">Oddziały UKE (kolekcja <code>contactBranches</code>)</h2>
+                    <div class="numbering-summary">
+                      Dodane oddziały wyświetlane są jako kafelki na stronie <strong>Kontakt</strong>. Kliknięcie kafelka otwiera szczegóły oddziału.
+                    </div>
+                  </div>
+                  <div class="numbering-actions-group">
+                    <button type="button" id="openAddBranchModalBtn" class="submit-btn submit-btn-primary">Dodaj oddział UKE</button>
+                  </div>
+                </div>
+
+                <div id="branchAdminStatus" class="file-import-status" style="margin-bottom: 10px;" aria-live="polite"></div>
+
+                <div class="table-responsive">
+                  <table class="data-table" aria-label="Lista oddziałów UKE">
+                    <thead>
+                      <tr>
+                        <th>Nazwa oddziału UKE</th>
+                        <th>Adres</th>
+                        <th>Telefon / E-mail</th>
+                        <th>Godziny pracy</th>
+                        <th>Akcje</th>
+                      </tr>
+                    </thead>
+                    <tbody id="contactBranchesTableBody">
+                      <tr><td colspan="5" class="empty-cell">Brak dodanych oddziałów UKE.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
@@ -922,6 +955,59 @@
       </div>
       <button type="button" id="openCookieBtn" class="cookie-settings-link">Ustawienia plików cookies</button>
     </footer>
+  </div>
+
+  <!-- PŁYWAJĄCE OKIENKO (MODAL) UKE: DODAWANIE / EDYCJA ODDZIAŁU UKE -->
+  <div id="branchModalOverlay" class="uke-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="branchModalTitle">
+    <div class="uke-modal" style="max-width: 520px;">
+      <div class="uke-modal-header">
+        <h3 id="branchModalTitle" class="uke-modal-title">Dodaj oddział UKE</h3>
+        <button type="button" id="closeBranchModalBtn" class="uke-modal-close" aria-label="Zamknij okienko">&times;</button>
+      </div>
+      <form id="branchModalForm" class="uke-modal-body" novalidate>
+        <div class="form-field">
+          <label for="branchOrgNameInput" class="field-label">Nazwa oddziału UKE <span style="color:#b91c1c;">*</span></label>
+          <input type="text" id="branchOrgNameInput" class="text-input" placeholder="np. Delegatura UKE w Poznaniu / Oddział w Gdańsku">
+        </div>
+
+        <div class="form-field">
+          <label for="branchStreetInput" class="field-label">Ulica i numer</label>
+          <input type="text" id="branchStreetInput" class="text-input" placeholder="np. ul. Kasprzaka 24">
+        </div>
+
+        <div class="form-field">
+          <label for="branchCityInput" class="field-label">Kod pocztowy i miejscowość</label>
+          <input type="text" id="branchCityInput" class="text-input" placeholder="np. 60-215 Poznań">
+        </div>
+
+        <div class="form-field">
+          <label for="branchPhoneInput" class="field-label">Telefon kontaktowy</label>
+          <input type="text" id="branchPhoneInput" class="text-input" placeholder="np. +48 61 864 60 00">
+        </div>
+
+        <div class="form-field">
+          <label for="branchEmailInput" class="field-label">Adres e-mail</label>
+          <input type="email" id="branchEmailInput" class="text-input" placeholder="np. poznan@uke.gov.pl">
+        </div>
+
+        <div class="form-field">
+          <label for="branchHoursInput" class="field-label">Godziny pracy / przyjmowania interesantów</label>
+          <input type="text" id="branchHoursInput" class="text-input" placeholder="np. Poniedziałek – piątek, 8:15 – 16:15">
+        </div>
+
+        <div class="form-field">
+          <label for="branchNotesInput" class="field-label">Szczegółowe informacje o oddziale / uwagi</label>
+          <textarea id="branchNotesInput" class="text-input contact-textarea" placeholder="Dodatkowe informacje o oddziale, zasięgu terytorialnym, wejściu lub obsłudze interesantów..."></textarea>
+        </div>
+
+        <div id="branchModalError" class="modal-error"></div>
+
+        <div class="uke-modal-footer">
+          <button type="button" id="cancelBranchModalBtn" class="secondary-btn">Anuluj</button>
+          <button type="submit" class="submit-btn submit-btn-primary">Zapisz oddział</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- PŁYWAJĄCE OKIENKO (MODAL) UKE: DODAWANIE / EDYCJA NUMERU TELEFONU -->
@@ -1307,6 +1393,11 @@
         description: 'Dane kontaktowe zapisane w zakładce „Inf. kontaktowe” panelu developera.'
       },
       {
+        id: 'contactBranches',
+        label: 'Oddziały UKE',
+        description: 'Oddziały UKE wyświetlane jako kafelki na stronie „Kontakt”.'
+      },
+      {
         id: 'announcements',
         label: 'Komunikaty serwisu',
         description: 'Wszystkie opublikowane komunikaty (bezterminowe oraz z czasem wygaśnięcia).'
@@ -1539,6 +1630,7 @@
       let cachedNrnpStats = [];
       let cachedTablesRowsStats = null;
       let cachedContactInfo = null;
+      let cachedContactBranches = [];
       let cachedAnnouncements = [];
 
       async function fetchAccountsFromFirestore() {
@@ -1630,12 +1722,12 @@
 
       async function saveAnnouncementToFirestore(entry) {
         await setDoc(doc(db, 'announcements', entry.id), entry, { merge: true });
-        invalidateSparkCache(['public_announcements']);
+        invalidateSparkCache(['public_announcements', 'announcements_active']);
       }
 
       async function deleteAnnouncementFromFirestore(annId) {
         await deleteDoc(doc(db, 'announcements', annId));
-        invalidateSparkCache(['public_announcements']);
+        invalidateSparkCache(['public_announcements', 'announcements_active']);
       }
 
       async function fetchContactInfoFromFirestore() {
@@ -1652,6 +1744,27 @@
         }
         cachedContactInfo = null;
         return null;
+      }
+
+      async function fetchContactBranchesFromFirestore() {
+        const snap = await getDocs(collection(db, 'contactBranches'));
+        const list = [];
+        snap.forEach((d) => {
+          list.push({ id: d.id, ...(d.data() || {}) });
+        });
+        list.sort((a, b) => String(a.orgName || '').localeCompare(String(b.orgName || ''), 'pl'));
+        cachedContactBranches = list;
+        return list;
+      }
+
+      async function saveContactBranchToFirestore(branchEntry) {
+        await setDoc(doc(db, 'contactBranches', branchEntry.id), branchEntry, { merge: true });
+        invalidateSparkCache(['contact_main_and_branches']);
+      }
+
+      async function deleteContactBranchFromFirestore(branchId) {
+        await deleteDoc(doc(db, 'contactBranches', branchId));
+        invalidateSparkCache(['contact_main_and_branches']);
       }
 
       async function resolveLatestUpdateInfo(contactDoc = null) {
@@ -1762,11 +1875,13 @@
       async function saveContactInfoToFirestore(payload) {
         await setDoc(doc(db, 'contactInfo', 'main'), payload, { merge: true });
         cachedContactInfo = { id: 'main', ...payload };
+        invalidateSparkCache(['contact_main_and_branches']);
       }
 
       async function deleteContactInfoFromFirestore() {
         await deleteDoc(doc(db, 'contactInfo', 'main'));
         cachedContactInfo = null;
+        invalidateSparkCache(['contact_main_and_branches']);
       }
 
       window.ukeGetContactInfo = async function ukeGetContactInfo() {
@@ -2412,6 +2527,20 @@
       const reloadContactInfoBtn = document.getElementById('reloadContactInfoBtn');
       const clearContactInfoBtn = document.getElementById('clearContactInfoBtn');
 
+      const contactBranchesTableBody = document.getElementById('contactBranchesTableBody');
+      const branchAdminStatus = document.getElementById('branchAdminStatus');
+      const branchModalOverlay = document.getElementById('branchModalOverlay');
+      const branchModalTitle = document.getElementById('branchModalTitle');
+      const branchModalForm = document.getElementById('branchModalForm');
+      const branchOrgNameInput = document.getElementById('branchOrgNameInput');
+      const branchStreetInput = document.getElementById('branchStreetInput');
+      const branchCityInput = document.getElementById('branchCityInput');
+      const branchPhoneInput = document.getElementById('branchPhoneInput');
+      const branchEmailInput = document.getElementById('branchEmailInput');
+      const branchHoursInput = document.getElementById('branchHoursInput');
+      const branchNotesInput = document.getElementById('branchNotesInput');
+      const branchModalError = document.getElementById('branchModalError');
+
       const phonesTableBody = document.getElementById('phonesTableBody');
       const accountsTableBody = document.getElementById('accountsTableBody');
       const numberingTableBody = document.getElementById('numberingTableBody');
@@ -2490,6 +2619,7 @@
       let editingAccountId = null;
       let editingPlanId = null;
       let editingAnnouncementId = null;
+      let editingBranchId = null;
       let cachedStatsItems = [];
       let selectedChartOperators = new Set();
       let hasInitializedChartSelection = false;
@@ -2505,6 +2635,130 @@
       }
 
       populateTargetTableSelect();
+
+      // ================= ODDZIAŁY UKE (contactBranches) =================
+      function renderContactBranchesTable() {
+        if (!contactBranchesTableBody) return;
+        if (!cachedContactBranches || cachedContactBranches.length === 0) {
+          contactBranchesTableBody.innerHTML = '<tr><td colspan="5" class="empty-cell">Brak dodanych oddziałów UKE. Kliknij „Dodaj oddział UKE”.</td></tr>';
+          return;
+        }
+
+        contactBranchesTableBody.innerHTML = '';
+        cachedContactBranches.forEach((branch) => {
+          const addr = [branch.street, branch.city].map((s) => String(s || '').trim()).filter(Boolean).join(', ') || '—';
+          const contactLine = [branch.phone, branch.email].map((s) => String(s || '').trim()).filter(Boolean).join(' · ') || '—';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(branch.orgName || 'Oddział UKE')}</strong></td>
+            <td>${escapeHtml(addr)}</td>
+            <td>${escapeHtml(contactLine)}</td>
+            <td>${escapeHtml(branch.hours || '—')}</td>
+            <td class="actions-cell">
+              <button type="button" class="table-btn edit-branch-btn" data-id="${escapeHtml(branch.id)}">Edytuj</button>
+              <button type="button" class="table-btn delete-btn del-branch-btn" data-id="${escapeHtml(branch.id)}">Usuń</button>
+            </td>
+          `;
+          contactBranchesTableBody.appendChild(tr);
+        });
+
+        contactBranchesTableBody.querySelectorAll('.edit-branch-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openBranchModal(btn.getAttribute('data-id')));
+        });
+
+        contactBranchesTableBody.querySelectorAll('.del-branch-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-id');
+            const target = cachedContactBranches.find((b) => b.id === id);
+            if (!window.confirm(`Usunąć oddział: „${target?.orgName || id}”?`)) return;
+            try {
+              await deleteContactBranchFromFirestore(id);
+              await fetchContactBranchesFromFirestore();
+              renderContactBranchesTable();
+              branchAdminStatus.innerHTML = '<span class="result-info">Usunięto oddział UKE z bazy danych.</span>';
+            } catch (err) {
+              branchAdminStatus.innerHTML = `<span class="result-error">Błąd usuwania oddziału: ${escapeHtml(err.message || err)}</span>`;
+            }
+          });
+        });
+      }
+
+      function openBranchModal(branchId = null) {
+        branchModalError.textContent = '';
+        if (branchId) {
+          const existing = cachedContactBranches.find((b) => b.id === branchId);
+          if (!existing) return;
+          editingBranchId = branchId;
+          branchModalTitle.textContent = 'Edytuj oddział UKE';
+          branchOrgNameInput.value = existing.orgName || '';
+          branchStreetInput.value = existing.street || '';
+          branchCityInput.value = existing.city || '';
+          branchPhoneInput.value = existing.phone || '';
+          branchEmailInput.value = existing.email || '';
+          branchHoursInput.value = existing.hours || '';
+          branchNotesInput.value = existing.notes || '';
+        } else {
+          editingBranchId = null;
+          branchModalTitle.textContent = 'Dodaj oddział UKE';
+          branchModalForm.reset();
+        }
+        branchModalOverlay.classList.add('open');
+        branchOrgNameInput.focus();
+      }
+
+      function closeBranchModal() {
+        branchModalOverlay.classList.remove('open');
+        editingBranchId = null;
+        branchModalError.textContent = '';
+      }
+
+      document.getElementById('openAddBranchModalBtn')?.addEventListener('click', () => openBranchModal(null));
+      document.getElementById('closeBranchModalBtn')?.addEventListener('click', closeBranchModal);
+      document.getElementById('cancelBranchModalBtn')?.addEventListener('click', closeBranchModal);
+
+      branchModalForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const orgName = branchOrgNameInput.value.trim();
+        if (!orgName) {
+          branchModalError.textContent = 'Podaj nazwę oddziału UKE.';
+          return;
+        }
+
+        const authorFullName = getActiveAuthorName(activeSession, cachedAccounts);
+        const nowIso = new Date().toISOString();
+        const slugBase = orgName
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 36);
+
+        const id = editingBranchId || (`${slugBase || 'oddzial'}-${Date.now().toString(36)}`);
+        const entry = {
+          id,
+          orgName,
+          street: branchStreetInput.value.trim(),
+          city: branchCityInput.value.trim(),
+          phone: branchPhoneInput.value.trim(),
+          email: branchEmailInput.value.trim(),
+          hours: branchHoursInput.value.trim(),
+          notes: branchNotesInput.value.trim(),
+          updatedBy: activeSession ? activeSession.login : 'deweloper',
+          updatedByName: authorFullName,
+          updatedAt: nowIso
+        };
+
+        try {
+          await saveContactBranchToFirestore(entry);
+          await fetchContactBranchesFromFirestore();
+          renderContactBranchesTable();
+          closeBranchModal();
+          branchAdminStatus.innerHTML = `<span class="result-info">Zapisano oddział <strong>${escapeHtml(orgName)}</strong>.</span>`;
+        } catch (err) {
+          branchModalError.textContent = `Błąd zapisu oddziału: ${err.message || err}`;
+        }
+      });
 
       // ================= ZARZĄDZANIE KOMUNIKATAMI W PANELU =================
       if (annExpiryModeSelect && annDurationInputsGroup) {
@@ -2735,7 +2989,7 @@
             const batch = writeBatch(db);
             expiredList.forEach((a) => batch.delete(doc(db, 'announcements', a.id)));
             await batch.commit();
-            invalidateSparkCache(['public_announcements']);
+            invalidateSparkCache(['public_announcements', 'announcements_active']);
             await fetchAnnouncementsFromFirestore();
             renderAnnouncementsAdminTable();
             announcementAdminStatus.innerHTML = `<span class="result-info">Usunięto wygasłe komunikaty (${expiredList.length}).</span>`;
@@ -2768,12 +3022,16 @@
 
       async function loadAndRenderContactInfo(showStatus = false) {
         try {
-          const info = await fetchContactInfoFromFirestore();
+          const [info] = await Promise.all([
+            fetchContactInfoFromFirestore(),
+            fetchContactBranchesFromFirestore()
+          ]);
           await fillContactFormWithData(info);
+          renderContactBranchesTable();
           if (showStatus) {
             contactInfoStatus.innerHTML = info
-              ? '<span class="result-info">Wczytano aktualne informacje kontaktowe z bazy.</span>'
-              : '<span class="result-info">Brak zapisanych informacji kontaktowych w bazie.</span>';
+              ? '<span class="result-info">Wczytano aktualne informacje kontaktowe oraz oddziały UKE z bazy.</span>'
+              : '<span class="result-info">Wczytano oddziały UKE (brak głównych informacji kontaktowych).</span>';
           }
         } catch (err) {
           contactInfoStatus.innerHTML = `<span class="result-error">Błąd odczytu informacji kontaktowych: ${escapeHtml(err.message || err)}</span>`;
@@ -3406,6 +3664,10 @@
             cachedContactInfo = null;
             await fillContactFormWithData(null);
           }
+          if (selectedIds.includes('contactBranches')) {
+            cachedContactBranches = [];
+            renderContactBranchesTable();
+          }
           if (selectedIds.includes('announcements')) {
             cachedAnnouncements = [];
             renderAnnouncementsAdminTable();
@@ -3438,7 +3700,7 @@
         }
       });
 
-      // ================= ZAKŁADKA „STATYSTYKI” (OPERATORZY Z CAŁEJ BAZY + WIELOKROTNY WYBÓR) =================
+      // ================= ZAKŁADKA „STATYSTYKI” =================
       function getOperatorColor(operatorName) {
         const name = String(operatorName || '').toLowerCase();
         if (name.includes('polkomtel') || name.includes('plus')) return '#16a34a';
@@ -4406,55 +4668,56 @@
 
           if (isApprovedOnRegister) {
             writeSession({ id: newAccount.id, login: newAccount.login, fullName: newAccount.fullName, role: newAccount.role }, rememberLogin);
-            authMessage.innerHTML = `<span class="result-info">Utworzono pierwsze konto w systemie dla <strong>${escapeHtml(rawFullName)}</strong> z rolą <strong>Administrator</strong> (potwierdzone automatycznie) i zalogowano.</span>`;
+            authMessage.innerHTML = `<span class="result-info">Utworzono pierwsze konto w systemie dla <strong>${escapeHtml(rawFullName)}</strong> z rolą <strong>Administrator</strong> (potwierdzone automatycznie).</span>`;
             await syncDashboardState();
           } else {
-            authMessage.innerHTML = `<span class="result-info">Konto dla <strong>${escapeHtml(rawFullName)}</strong> zostało utworzone z rolą <strong>Obywatel</strong>. Logowanie będzie możliwe dopiero po potwierdzeniu konta przez <strong>Administratora</strong> lub <strong>Urzędnika</strong>.</span>`;
+            authMessage.innerHTML = `<span class="result-info">Zarejestrowano konto dla <strong>${escapeHtml(rawFullName)}</strong> (rola: <strong>Obywatel</strong>). Konto oczekuje na potwierdzenie przez Administratora lub Urzędnika przed pierwszym logowaniem.</span>`;
           }
-        } else {
-          let accounts = [];
-          try {
-            accounts = await fetchAccountsFromFirestore();
-          } catch (err) {
-            authMessage.innerHTML = `<span class="result-error">Błąd odczytu kont z Firebase: ${escapeHtml(err.message || err)}</span>`;
-            return;
-          }
-
-          const found = accounts.find(
-            (a) => a.login.toLowerCase() === rawLogin.toLowerCase() && a.password === rawPassword
-          );
-
-          if (!found) {
-            authMessage.innerHTML = '<span class="result-error">Niepoprawny login lub hasło.</span>';
-            return;
-          }
-
-          if (!isAccountApproved(found)) {
-            authMessage.innerHTML = '<span class="result-error">Konto nie zostało jeszcze potwierdzone. Dopóki konto nie potwierdzi Administrator lub Urzędnik, nie można się zalogować.</span>';
-            return;
-          }
-
-          const role = normalizeRole(found.role);
-          const foundFullName = getAccountFullName(found);
-          writeSession({ id: found.id, login: found.login, fullName: foundFullName, role }, rememberLogin);
-          authForm.reset();
-          resetPasswordVisibility();
-          const labelWithName = foundFullName ? `${escapeHtml(foundFullName)} (${escapeHtml(role)})` : `<strong>${escapeHtml(role)}</strong>`;
-          authMessage.innerHTML = rememberLogin
-            ? `<span class="result-info">Zalogowano jako ${labelWithName} i zapamiętano logowanie do systemu UKE.</span>`
-            : `<span class="result-info">Zalogowano pomyślnie jako ${labelWithName}.</span>`;
-          await syncDashboardState();
+          return;
         }
+
+        let accounts = [];
+        try {
+          accounts = await fetchAccountsFromFirestore();
+        } catch (err) {
+          authMessage.innerHTML = `<span class="result-error">Błąd odczytu kont z bazy Firebase: ${escapeHtml(err.message || err)}</span>`;
+          return;
+        }
+
+        const matched = accounts.find(
+          (a) => a.login.toLowerCase() === rawLogin.toLowerCase() && a.password === rawPassword
+        );
+
+        if (!matched) {
+          authMessage.innerHTML = '<span class="result-error">Nieprawidłowy login lub hasło.</span>';
+          return;
+        }
+
+        if (!isAccountApproved(matched)) {
+          authMessage.innerHTML = '<span class="result-error">Konto oczekuje na potwierdzenie przez Administratora lub Urzędnika. Logowanie będzie możliwe po zatwierdzeniu konta.</span>';
+          return;
+        }
+
+        const role = normalizeRole(matched.role);
+        const fullName = getAccountFullName(matched);
+        writeSession({ id: matched.id, login: matched.login, fullName, role }, rememberLogin);
+        authForm.reset();
+        resetPasswordVisibility();
+        authMessage.textContent = '';
+        await syncDashboardState();
       });
 
-      logoutBtn.addEventListener('click', () => {
+      logoutBtn.addEventListener('click', async () => {
         clearSession();
+        activeSession = null;
+        resetPasswordVisibility();
         syncDocumentTitle(false);
-        authMessage.textContent = '';
-        syncDashboardState();
+        await syncDashboardState();
+        authMessage.innerHTML = '<span class="result-info">Wylogowano z panelu dewelopera.</span>';
       });
 
       updateRememberButtonUI();
+      setMode('login');
       syncDashboardState();
     });
   </script>
