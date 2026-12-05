@@ -1,13 +1,10 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {
   getFirestore,
   collection,
   doc,
   getDoc,
-  getDocs,
-  limit,
-  orderBy,
-  query
+  getDocs
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -19,10 +16,106 @@ const firebaseConfig = {
   appId: '1:933965002530:web:af0944d455973c232e977b'
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// Definicja 14 tablic numeracji pogrupowanych w sekcje
+const SPARK_CACHE_PREFIX = 'uke_spark_cache_v1_';
+const SPARK_CACHE_TTL_MS = 3 * 60 * 1000;
+
+function readSparkCache(key) {
+  try {
+    const raw = sessionStorage.getItem(SPARK_CACHE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.ts !== 'number') return null;
+    if ((Date.now() - parsed.ts) > SPARK_CACHE_TTL_MS) {
+      sessionStorage.removeItem(SPARK_CACHE_PREFIX + key);
+      return null;
+    }
+    return parsed.data;
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeSparkCache(key, data) {
+  try {
+    sessionStorage.setItem(SPARK_CACHE_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
+  } catch (e) {
+    // Ignoruj błędy sessionStorage
+  }
+}
+
+function parseValidTimestamp(rawValue) {
+  if (!rawValue) return null;
+  if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
+    return rawValue > 0 ? rawValue : null;
+  }
+  if (typeof rawValue === 'object' && typeof rawValue.toDate === 'function') {
+    const d = rawValue.toDate();
+    const ts = d instanceof Date ? d.getTime() : NaN;
+    return Number.isFinite(ts) && ts > 0 ? ts : null;
+  }
+  if (rawValue instanceof Date) {
+    const ts = rawValue.getTime();
+    return Number.isFinite(ts) && ts > 0 ? ts : null;
+  }
+  const str = String(rawValue).trim();
+  if (!str) return null;
+
+  const plMatch = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:,?\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (plMatch) {
+    const dt = new Date(
+      Number(plMatch[3]),
+      Number(plMatch[2]) - 1,
+      Number(plMatch[1]),
+      Number(plMatch[4] || 0),
+      Number(plMatch[5] || 0),
+      Number(plMatch[6] || 0)
+    );
+    const ts = dt.getTime();
+    return Number.isFinite(ts) && ts > 0 ? ts : null;
+  }
+
+  const parsed = Date.parse(str);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+function formatPlDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const rrrr = d.getFullYear();
+  return `${dd}.${mm}.${rrrr} r.`;
+}
+
+function formatDateTimePl(ts) {
+  if (!ts) return '';
+  return new Date(ts).toLocaleString('pl-PL', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+function isAnnouncementExpired(ann, nowMs = Date.now()) {
+  if (!ann || ann.persistent !== false) return false;
+  const expTs = parseValidTimestamp(ann.expiresAt);
+  if (!expTs) return false;
+  return nowMs >= expTs;
+}
+
+function getAnnouncementPriorityBadge(priority) {
+  const p = String(priority || 'info').toLowerCase();
+  if (p === 'urgent') return '<span class="ann-public-badge ann-public-urgent">Pilny</span>';
+  if (p === 'warning') return '<span class="ann-public-badge ann-public-warning">Ważny</span>';
+  return '<span class="ann-public-badge ann-public-info">Informacyjny</span>';
+}
+
 const NUMBERING_TABLE_DEFINITIONS = [
   {
     id: 'pstn',
@@ -96,607 +189,21 @@ const NUMBERING_TABLE_DEFINITIONS = [
   }
 ];
 
-// ================= OSZCZĘDZANIE LIMITÓW SPARK (CACHE TTL + DEDUPLIKACJA) =================
-const CACHE_PREFIX = 'uke_spark_cache_v1_';
-const DB_DATE_TTL_MS = 10 * 60 * 1000;      // 10 minut dla daty bazy
-const PLAN_RULES_TTL_MS = 10 * 60 * 1000;   // 10 minut dla planu numeracji
-const PHONE_LOOKUP_TTL_MS = 5 * 60 * 1000;  // 5 minut dla pojedynczych numerów / NRNP
-const TABLES_TTL_MS = 5 * 60 * 1000;        // 5 minut dla tablic numeracji
-const ANNOUNCEMENTS_TTL_MS = 2 * 60 * 1000; // 2 minuty dla komunikatów
-const CONTACT_TTL_MS = 5 * 60 * 1000;       // 5 minut dla danych kontaktowych i oddziałów
-
-const memoryCache = new Map();
-const inFlightRequests = new Map();
-
-function readCache(key, ttlMs) {
-  const now = Date.now();
-
-  const memItem = memoryCache.get(key);
-  if (memItem && (now - memItem.savedAt) < ttlMs) {
-    return memItem.value;
-  }
-
-  try {
-    const raw = sessionStorage.getItem(CACHE_PREFIX + key);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.savedAt === 'number' && (now - parsed.savedAt) < ttlMs) {
-        memoryCache.set(key, parsed);
-        return parsed.value;
-      }
-    }
-  } catch (e) {
-    // Ignoruj błędy sessionStorage
-  }
-
-  return null;
-}
-
-function writeCache(key, value) {
-  const entry = { value, savedAt: Date.now() };
-  memoryCache.set(key, entry);
-  try {
-    sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(entry));
-  } catch (e) {
-    // Ignoruj przepełnienie sessionStorage
-  }
-}
-
-function clearMemoryAndSessionCache(key) {
-  memoryCache.delete(key);
-  try {
-    sessionStorage.removeItem(CACHE_PREFIX + key);
-  } catch (e) {
-    // Ignoruj błędy sessionStorage
-  }
-}
-
-async function cachedRequest(key, ttlMs, fetcher) {
-  const cached = readCache(key, ttlMs);
-  if (cached !== null) {
-    return cached;
-  }
-
-  if (inFlightRequests.has(key)) {
-    return inFlightRequests.get(key);
-  }
-
-  const promise = (async () => {
-    try {
-      const result = await fetcher();
-      if (result !== null && result !== undefined) {
-        writeCache(key, result);
-      }
-      return result;
-    } finally {
-      inFlightRequests.delete(key);
-    }
-  })();
-
-  inFlightRequests.set(key, promise);
-  return promise;
-}
-
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text == null ? '' : String(text);
-  return div.innerHTML;
-}
-
-function toMillis(val) {
-  if (!val) return 0;
-  if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
-  if (typeof val === 'object' && typeof val.toDate === 'function') {
-    const t = val.toDate().getTime();
-    return Number.isFinite(t) ? t : 0;
-  }
-  if (val instanceof Date) {
-    const t = val.getTime();
-    return Number.isFinite(t) ? t : 0;
-  }
-  const parsed = Date.parse(String(val));
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function formatDateTimeShortPl(ts) {
-  if (!ts) return '';
-  return new Date(ts).toLocaleString('pl-PL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
-
-// Pomocniczy dostęp do danych kontaktowych oraz oddziałów UKE (contactBranches)
-window.ukeFetchContactData = async function ukeFetchContactData(forceRefresh = false) {
-  if (forceRefresh) {
-    clearMemoryAndSessionCache('contact_main_and_branches');
-  }
-  return cachedRequest('contact_main_and_branches', CONTACT_TTL_MS, async () => {
-    const [mainSnap, branchesSnap] = await Promise.all([
-      getDoc(doc(db, 'contactInfo', 'main')),
-      getDocs(collection(db, 'contactBranches'))
-    ]);
-
-    const mainInfo = mainSnap.exists() ? { id: mainSnap.id, ...(mainSnap.data() || {}) } : null;
-    const branches = [];
-    branchesSnap.forEach((d) => {
-      branches.push({ id: d.id, ...(d.data() || {}) });
-    });
-    branches.sort((a, b) => String(a.orgName || '').localeCompare(String(b.orgName || ''), 'pl'));
-
-    return { mainInfo, branches };
-  });
-};
+const FALLBACK_PREFIX_RULES = [
+  { operator: 'Polkomtel Sp. z o.o. (RPT: 3)', type: 'Sieć ruchoma (GSM/LTE/5G)', prefixes: ['601', '603', '605', '607', '609', '661', '663', '665', '667', '669', '691', '693', '695', '697', '721', '723', '725', '727', '781', '783', '785', '883', '885', '887'] },
+  { operator: 'Orange Polska S.A. (RPT: 1)', type: 'Sieć ruchoma', prefixes: ['500', '501', '502', '503', '504', '505', '506', '507', '508', '509', '510', '511', '512', '513', '514', '515', '516', '517', '518', '519', '600', '602', '604', '606', '608', '780', '782', '784', '786', '787', '788', '789'] },
+  { operator: 'T-Mobile Polska S.A. (RPT: 2)', type: 'Sieć ruchoma', prefixes: ['602', '604', '606', '608', '451', '452', '453', '690', '692', '694', '696', '698', '880', '881', '882', '884', '886', '888', '889'] },
+  { operator: 'P4 Sp. z o.o. (RPT: 4)', type: 'Sieć ruchoma', prefixes: ['530', '531', '532', '533', '534', '535', '536', '537', '538', '539', '570', '571', '572', '573', '574', '575', '576', '577', '578', '579', '790', '791', '792', '793', '794', '795', '796', '797', '798', '799'] },
+  { operator: 'Netia S.A. (RPT: 22)', type: 'Sieć stacjonarna (strefa numeracyjna)', prefixes: ['22', '12', '32', '61', '71', '58', '91', '42', '85', '52', '81', '17'] },
+  { operator: 'Premium Mobile Sp. z o.o. (RPT: 11264)', type: 'Operator wirtualny (MVNO)', prefixes: ['730', '731', '732', '733', '734', '735', '736', '737', '739'] },
+  { operator: 'Vectra S.A. (RPT: 214)', type: 'Sieć stacjonarna / MVNO', prefixes: ['58', '22', '32', '728', '729'] }
+];
 
 document.addEventListener('DOMContentLoaded', () => {
-  const now = new Date();
   const yearEl = document.getElementById('currentYear');
-  const dbDateEl = document.getElementById('dbDate');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-  const todayFormatted =
-    now.toLocaleDateString('pl-PL', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }) + ' r.';
-
-  if (yearEl) {
-    yearEl.textContent = String(now.getFullYear());
-  }
-
-  if (dbDateEl) {
-    dbDateEl.textContent = todayFormatted;
-  }
-
-  // ================= NAWIGACJA BOCZNA: DOSTAWCA USŁUG, TABLICA NUMERACJI, KOMUNIKATY =================
-  const navProviderLink = document.getElementById('navProviderLink');
-  const navNumberingTableLink = document.getElementById('navNumberingTableLink');
-  const navAnnouncementsLink = document.getElementById('navAnnouncementsLink');
-  const toggleProviderSubmenuBtn = document.getElementById('toggleProviderSubmenuBtn');
-  const providerSubmenu = document.getElementById('providerSubmenu');
-  const viewProvider = document.getElementById('viewProvider');
-  const viewNumberingTable = document.getElementById('viewNumberingTable');
-  const viewAnnouncements = document.getElementById('viewAnnouncements');
-
-  const numberingTablesContainer = document.getElementById('numberingTablesContainer');
-  const ntLoadingNote = document.getElementById('ntLoadingNote');
-  const ntGlobalFilterInput = document.getElementById('ntGlobalFilterInput');
-  const ntExpandAllBtn = document.getElementById('ntExpandAllBtn');
-  const ntCollapseAllBtn = document.getElementById('ntCollapseAllBtn');
-  const ntRefreshBtn = document.getElementById('ntRefreshBtn');
-
-  const publicAnnouncementsContainer = document.getElementById('publicAnnouncementsContainer');
-  const announcementsMetaText = document.getElementById('announcementsMetaText');
-  const refreshPublicAnnouncementsBtn = document.getElementById('refreshPublicAnnouncementsBtn');
-
-  let loadedTablesMap = {};
-  let tablesLoadedOnce = false;
-
-  if (toggleProviderSubmenuBtn && providerSubmenu) {
-    toggleProviderSubmenuBtn.addEventListener('click', () => {
-      const isOpen = providerSubmenu.classList.toggle('open');
-      toggleProviderSubmenuBtn.classList.toggle('expanded', isOpen);
-      toggleProviderSubmenuBtn.setAttribute('aria-expanded', String(isOpen));
-      toggleProviderSubmenuBtn.innerHTML = isOpen ? '&#9662;' : '&#9656;';
-    });
-  }
-
-  async function fetchAllNumberingTablesData(forceRefresh = false) {
-    if (forceRefresh) {
-      clearMemoryAndSessionCache('numbering_tables_all');
-    }
-    return cachedRequest('numbering_tables_all', TABLES_TTL_MS, async () => {
-      const [metaSnap, dataSnap] = await Promise.all([
-        getDocs(collection(db, 'numberingTablesMeta')),
-        getDocs(collection(db, 'numberingTablesData'))
-      ]);
-
-      const result = {};
-      NUMBERING_TABLE_DEFINITIONS.forEach((def) => {
-        result[def.id] = {
-          ...def,
-          meta: null,
-          columns: [],
-          rows: []
-        };
-      });
-
-      metaSnap.forEach((d) => {
-        if (result[d.id]) {
-          result[d.id].meta = d.data();
-        }
-      });
-
-      const chunksByTable = {};
-      dataSnap.forEach((d) => {
-        const docData = d.data() || {};
-        const tId = docData.tableId;
-        if (!tId || !result[tId]) return;
-        if (!chunksByTable[tId]) chunksByTable[tId] = [];
-        chunksByTable[tId].push(docData);
-      });
-
-      Object.keys(chunksByTable).forEach((tId) => {
-        const chunks = chunksByTable[tId].sort((a, b) => (a.chunkIndex || 0) - (b.chunkIndex || 0));
-        result[tId].columns = chunks[0]?.columns || result[tId].meta?.columns || [];
-        result[tId].rows = chunks.flatMap((c) => (Array.isArray(c.rows) ? c.rows : []));
-      });
-
-      return result;
-    });
-  }
-
-  function renderNumberingTablesView() {
-    if (!numberingTablesContainer) return;
-    const filterText = (ntGlobalFilterInput?.value || '').trim().toLowerCase();
-
-    const categoriesMap = new Map();
-    NUMBERING_TABLE_DEFINITIONS.forEach((def) => {
-      if (!categoriesMap.has(def.category)) {
-        categoriesMap.set(def.category, []);
-      }
-      categoriesMap.get(def.category).push(def);
-    });
-
-    numberingTablesContainer.innerHTML = '';
-
-    categoriesMap.forEach((defs, categoryName) => {
-      const categorySection = document.createElement('section');
-      categorySection.className = 'nt-category-block';
-
-      const catHeader = document.createElement('h2');
-      catHeader.className = 'nt-category-title';
-      catHeader.textContent = categoryName;
-      categorySection.appendChild(catHeader);
-
-      defs.forEach((def) => {
-        const entry = loadedTablesMap[def.id] || { columns: [], rows: [], meta: null };
-        const allRows = Array.isArray(entry.rows) ? entry.rows : [];
-        const cols = Array.isArray(entry.columns) && entry.columns.length > 0
-          ? entry.columns
-          : (allRows[0] ? Object.keys(allRows[0]) : []);
-
-        const filteredRows = filterText
-          ? allRows.filter((row) =>
-              cols.some((col) => String(row[col] || '').toLowerCase().includes(filterText))
-            )
-          : allRows;
-
-        const detailsEl = document.createElement('details');
-        detailsEl.className = 'nt-table-accordion';
-        if (allRows.length > 0 && (!filterText || filteredRows.length > 0)) {
-          detailsEl.open = true;
-        }
-
-        const summaryEl = document.createElement('summary');
-        summaryEl.className = 'nt-table-summary';
-        summaryEl.innerHTML = `
-          <span class="nt-table-summary-title">${escapeHtml(def.title)}</span>
-          <span class="nt-table-badge">${filteredRows.length}${filterText ? ` / ${allRows.length}` : ''} wpisów</span>
-        `;
-        detailsEl.appendChild(summaryEl);
-
-        const bodyDiv = document.createElement('div');
-        bodyDiv.className = 'nt-table-body';
-
-        if (entry.meta && entry.meta.lastFileName) {
-          const metaBar = document.createElement('div');
-          metaBar.className = 'nt-table-meta';
-          const dateInfo = entry.meta.headerDate || (entry.meta.updatedAt ? new Date(entry.meta.updatedAt).toLocaleDateString('pl-PL') : '');
-          metaBar.innerHTML = `Źródło XML: <strong>${escapeHtml(entry.meta.lastFileName)}</strong>${dateInfo ? ` · Stan na dzień: <strong>${escapeHtml(dateInfo)}</strong>` : ''}`;
-          bodyDiv.appendChild(metaBar);
-        }
-
-        if (allRows.length === 0) {
-          const emptyP = document.createElement('p');
-          emptyP.className = 'nt-empty-note';
-          emptyP.textContent = 'Brak zaimportowanych danych dla tej tablicy. Dane można wgrać w Panelu deweloperów → Tablice danych.';
-          bodyDiv.appendChild(emptyP);
-        } else if (filteredRows.length === 0) {
-          const emptyP = document.createElement('p');
-          emptyP.className = 'nt-empty-note';
-          emptyP.textContent = 'Brak wierszy pasujących do wpisanego filtra.';
-          bodyDiv.appendChild(emptyP);
-        } else {
-          const MAX_RENDER = 300;
-          const visibleRows = filteredRows.slice(0, MAX_RENDER);
-
-          const wrap = document.createElement('div');
-          wrap.className = 'table-responsive';
-
-          const table = document.createElement('table');
-          table.className = 'data-table';
-
-          const thead = document.createElement('thead');
-          thead.innerHTML = `<tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr>`;
-          table.appendChild(thead);
-
-          const tbody = document.createElement('tbody');
-          visibleRows.forEach((r) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = cols.map((c) => `<td>${escapeHtml(r[c] ?? '—')}</td>`).join('');
-            tbody.appendChild(tr);
-          });
-          table.appendChild(tbody);
-          wrap.appendChild(table);
-          bodyDiv.appendChild(wrap);
-
-          if (filteredRows.length > MAX_RENDER) {
-            const limitNote = document.createElement('div');
-            limitNote.className = 'nt-limit-note';
-            limitNote.textContent = `Wyświetlono pierwsze ${MAX_RENDER} z ${filteredRows.length} rekordów. Użyj pola wyszukiwania powyżej, aby zawęzić wyniki.`;
-            bodyDiv.appendChild(limitNote);
-          }
-        }
-
-        detailsEl.appendChild(bodyDiv);
-        categorySection.appendChild(detailsEl);
-      });
-
-      numberingTablesContainer.appendChild(categorySection);
-    });
-  }
-
-  async function ensureNumberingTablesLoaded(forceRefresh = false) {
-    if (tablesLoadedOnce && !forceRefresh) {
-      renderNumberingTablesView();
-      return;
-    }
-
-    if (ntLoadingNote) {
-      ntLoadingNote.style.display = 'inline-block';
-      ntLoadingNote.textContent = 'Ładowanie tablic numeracji z bazy danych...';
-    }
-
-    try {
-      loadedTablesMap = await fetchAllNumberingTablesData(forceRefresh);
-      tablesLoadedOnce = true;
-      if (ntLoadingNote) {
-        ntLoadingNote.style.display = 'none';
-      }
-      renderNumberingTablesView();
-    } catch (err) {
-      if (ntLoadingNote) {
-        ntLoadingNote.style.display = 'inline-block';
-        ntLoadingNote.textContent = `Błąd odczytu tablic numeracji: ${err.message || err}`;
-      }
-    }
-  }
-
-  async function fetchActiveAnnouncements(forceRefresh = false) {
-    if (forceRefresh) {
-      clearMemoryAndSessionCache('announcements_active');
-    }
-    return cachedRequest('announcements_active', ANNOUNCEMENTS_TTL_MS, async () => {
-      const snap = await getDocs(collection(db, 'announcements'));
-      const currentNow = Date.now();
-      const items = [];
-
-      snap.forEach((d) => {
-        const data = d.data() || {};
-        const expiresAt = toMillis(data.expiresAt);
-        if (expiresAt > 0 && expiresAt <= currentNow) {
-          return;
-        }
-        items.push({
-          id: d.id,
-          title: String(data.title || 'Komunikat').trim(),
-          content: String(data.content || '').trim(),
-          priority: String(data.priority || 'info').trim(),
-          author: String(data.authorName || data.author || '').trim(),
-          createdAt: toMillis(data.createdAt || data.updatedAt),
-          expiresAt
-        });
-      });
-
-      items.sort((a, b) => b.createdAt - a.createdAt);
-      return items;
-    });
-  }
-
-  async function loadAnnouncementsView(forceRefresh = false) {
-    if (!publicAnnouncementsContainer || !announcementsMetaText) return;
-    announcementsMetaText.textContent = 'Pobieranie aktualnych komunikatów...';
-    publicAnnouncementsContainer.innerHTML = '<div class="contact-empty-state">Trwa pobieranie komunikatów z bazy danych...</div>';
-
-    try {
-      const items = await fetchActiveAnnouncements(forceRefresh);
-      if (items.length === 0) {
-        announcementsMetaText.textContent = 'Brak aktywnych komunikatów';
-        publicAnnouncementsContainer.innerHTML = '<div class="contact-empty-state">Obecnie nie ma żadnych aktywnych komunikatów.</div>';
-        return;
-      }
-
-      announcementsMetaText.textContent = `Aktywnych komunikatów: ${items.length}`;
-      publicAnnouncementsContainer.innerHTML = items.map((item) => {
-        const borderColor = item.priority === 'urgent'
-          ? '#b91c1c'
-          : (item.priority === 'warning' ? '#d98200' : '#15418c');
-        const badgeLabel = item.priority === 'urgent'
-          ? 'Pilny'
-          : (item.priority === 'warning' ? 'Ważny' : 'Informacyjny');
-        const metaParts = [];
-        if (item.createdAt) metaParts.push(`Opublikowano: ${formatDateTimeShortPl(item.createdAt)}`);
-        if (item.author) metaParts.push(`Autor: ${escapeHtml(item.author)}`);
-        if (item.expiresAt > 0) metaParts.push(`Ważny do: ${formatDateTimeShortPl(item.expiresAt)}`);
-
-        return `
-          <article class="contact-card" style="border-left-color: ${borderColor};">
-            <div class="contact-org-name" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-              <span>${escapeHtml(item.title)}</span>
-              <span class="nt-table-badge">${escapeHtml(badgeLabel)}</span>
-            </div>
-            <p class="description-text" style="white-space:pre-line; margin-bottom:10px;">${escapeHtml(item.content)}</p>
-            ${metaParts.length ? `<div class="nt-table-meta" style="margin-bottom:0;">${metaParts.join(' · ')}</div>` : ''}
-          </article>
-        `;
-      }).join('');
-    } catch (err) {
-      announcementsMetaText.textContent = 'Błąd pobierania komunikatów';
-      publicAnnouncementsContainer.innerHTML = `<div class="contact-error-state">Nie udało się pobrać komunikatów: ${escapeHtml(err.message || err)}</div>`;
-    }
-  }
-
-  window.loadPublicAnnouncements = () => loadAnnouncementsView(false);
-
-  function switchMainView(targetView) {
-    const isTable = targetView === 'numbering-table';
-    const isAnnouncements = targetView === 'announcements';
-    const isProvider = !isTable && !isAnnouncements;
-
-    if (viewProvider) viewProvider.style.display = isProvider ? 'block' : 'none';
-    if (viewNumberingTable) viewNumberingTable.style.display = isTable ? 'block' : 'none';
-    if (viewAnnouncements) viewAnnouncements.style.display = isAnnouncements ? 'block' : 'none';
-
-    if (navProviderLink) {
-      navProviderLink.classList.toggle('active', isProvider);
-      if (isProvider) {
-        navProviderLink.setAttribute('aria-current', 'page');
-      } else {
-        navProviderLink.removeAttribute('aria-current');
-      }
-    }
-
-    if (navNumberingTableLink) {
-      navNumberingTableLink.classList.toggle('active', isTable);
-      if (isTable) {
-        navNumberingTableLink.setAttribute('aria-current', 'page');
-      } else {
-        navNumberingTableLink.removeAttribute('aria-current');
-      }
-    }
-
-    if (navAnnouncementsLink) {
-      navAnnouncementsLink.classList.toggle('active', isAnnouncements);
-      if (isAnnouncements) {
-        navAnnouncementsLink.setAttribute('aria-current', 'page');
-      } else {
-        navAnnouncementsLink.removeAttribute('aria-current');
-      }
-    }
-
-    if (isTable) {
-      if (providerSubmenu && !providerSubmenu.classList.contains('open') && toggleProviderSubmenuBtn) {
-        providerSubmenu.classList.add('open');
-        toggleProviderSubmenuBtn.classList.add('expanded');
-        toggleProviderSubmenuBtn.setAttribute('aria-expanded', 'true');
-        toggleProviderSubmenuBtn.innerHTML = '&#9662;';
-      }
-      document.title = 'Tablica numeracji - Urząd Komunikacji Elektronicznej';
-      ensureNumberingTablesLoaded(false);
-    } else if (isAnnouncements) {
-      document.title = 'Komunikaty - Urząd Komunikacji Elektronicznej';
-      loadAnnouncementsView(false);
-    } else {
-      document.title = 'Dostawca usług - Urząd Komunikacji Elektronicznej';
-    }
-  }
-
-  function goToAnnouncements(event) {
-    if (event && typeof event.preventDefault === 'function') {
-      event.preventDefault();
-    }
-
-    if (viewAnnouncements) {
-      if (window.location.hash !== '#komunikaty') {
-        try {
-          history.replaceState(null, '', '#komunikaty');
-        } catch (_) {
-          window.location.hash = '#komunikaty';
-        }
-      }
-      switchMainView('announcements');
-      return;
-    }
-
-    const pathname = window.location.pathname || '/';
-    const baseDir = pathname.endsWith('/')
-      ? pathname
-      : pathname.slice(0, pathname.lastIndexOf('/') + 1);
-    window.location.href = `${baseDir}#komunikaty`;
-  }
-
-  window.goToAnnouncements = goToAnnouncements;
-
-  if (navProviderLink) {
-    navProviderLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      try {
-        history.replaceState(null, '', '#dostawca-uslug');
-      } catch (_) {
-        window.location.hash = '#dostawca-uslug';
-      }
-      switchMainView('provider');
-    });
-  }
-
-  if (navNumberingTableLink) {
-    navNumberingTableLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      try {
-        history.replaceState(null, '', '#tablica-numeracji');
-      } catch (_) {
-        window.location.hash = '#tablica-numeracji';
-      }
-      switchMainView('numbering-table');
-    });
-  }
-
-  if (navAnnouncementsLink) {
-    navAnnouncementsLink.addEventListener('click', (e) => goToAnnouncements(e));
-  }
-
-  if (refreshPublicAnnouncementsBtn) {
-    refreshPublicAnnouncementsBtn.addEventListener('click', () => loadAnnouncementsView(true));
-  }
-
-  window.addEventListener('hashchange', () => {
-    const h = window.location.hash.toLowerCase();
-    if (h === '#komunikaty') {
-      switchMainView('announcements');
-    } else if (h === '#tablica-numeracji') {
-      switchMainView('numbering-table');
-    } else if (h === '#dostawca-uslug') {
-      switchMainView('provider');
-    }
-  });
-
-  if (ntGlobalFilterInput) {
-    ntGlobalFilterInput.addEventListener('input', renderNumberingTablesView);
-  }
-
-  if (ntExpandAllBtn) {
-    ntExpandAllBtn.addEventListener('click', () => {
-      numberingTablesContainer.querySelectorAll('.nt-table-accordion').forEach((d) => {
-        d.open = true;
-      });
-    });
-  }
-
-  if (ntCollapseAllBtn) {
-    ntCollapseAllBtn.addEventListener('click', () => {
-      numberingTablesContainer.querySelectorAll('.nt-table-accordion').forEach((d) => {
-        d.open = false;
-      });
-    });
-  }
-
-  if (ntRefreshBtn) {
-    ntRefreshBtn.addEventListener('click', () => ensureNumberingTablesLoaded(true));
-  }
-
-  const initialHash = window.location.hash.toLowerCase();
-  const initialParams = new URLSearchParams(window.location.search);
-  if (initialHash === '#komunikaty' || initialParams.get('tab') === 'komunikaty') {
-    switchMainView('announcements');
-  } else if (initialHash === '#tablica-numeracji' || initialParams.get('tab') === 'tablica-numeracji') {
-    switchMainView('numbering-table');
-  }
-
-  // ================= PLIKI COOKIES =================
+  // ================= COOKIES =================
   const COOKIE_STORAGE_KEY = 'uke_cookie_consent_v1';
   const cookieBanner = document.getElementById('cookieBanner');
   const cookieDetails = document.getElementById('cookieDetails');
@@ -709,17 +216,11 @@ document.addEventListener('DOMContentLoaded', () => {
       cookieBanner.classList.add('visible');
     } else {
       try {
-        const parsed = JSON.parse(savedConsent);
-        cookieAnalytics.checked = Boolean(parsed.analytics);
+        cookieAnalytics.checked = Boolean(JSON.parse(savedConsent).analytics);
       } catch (e) {
         cookieBanner.classList.add('visible');
       }
     }
-  }
-
-  function toggleCookieDetails() {
-    const isOpen = cookieDetails.classList.toggle('open');
-    saveCustomBtn.style.display = isOpen ? 'inline-block' : 'none';
   }
 
   function saveCookies(mode) {
@@ -732,447 +233,849 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       cookieAnalytics.checked = false;
     }
-
-    localStorage.setItem(
-      COOKIE_STORAGE_KEY,
-      JSON.stringify({
-        essential: true,
-        analytics: analytics,
-        timestamp: new Date().toISOString()
-      })
-    );
+    localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify({ essential: true, analytics, timestamp: new Date().toISOString() }));
     cookieBanner.classList.remove('visible');
-  }
-
-  function openCookieBanner() {
-    cookieBanner.classList.add('visible');
   }
 
   document.getElementById('cookieAcceptAllBtn').addEventListener('click', () => saveCookies('all'));
   document.getElementById('cookieEssentialBtn').addEventListener('click', () => saveCookies('essential'));
   saveCustomBtn.addEventListener('click', () => saveCookies('custom'));
-  document.getElementById('cookieDetailsToggleBtn').addEventListener('click', toggleCookieDetails);
-  document.getElementById('openCookieBtn').addEventListener('click', openCookieBanner);
-
+  document.getElementById('cookieDetailsToggleBtn').addEventListener('click', () => {
+    const isOpen = cookieDetails.classList.toggle('open');
+    saveCustomBtn.style.display = isOpen ? 'inline-block' : 'none';
+  });
+  document.getElementById('openCookieBtn').addEventListener('click', () => cookieBanner.classList.add('visible'));
   initCookieBanner();
 
-  // ================= WYSZUKIWARKA NUMERÓW =================
-  const HISTORY_STORAGE_KEY = 'uke_recent_numbers_v1';
+  // ================= NAWIGACJA WIDOKÓW =================
+  const viewProvider = document.getElementById('viewProvider');
+  const viewNumberingTable = document.getElementById('viewNumberingTable');
+  const viewAnnouncements = document.getElementById('viewAnnouncements');
+  const navProviderLink = document.getElementById('navProviderLink');
+  const navNumberingTableLink = document.getElementById('navNumberingTableLink');
+  const navAnnouncementsLink = document.getElementById('navAnnouncementsLink');
+  const toggleProviderSubmenuBtn = document.getElementById('toggleProviderSubmenuBtn');
+  const providerSubmenu = document.getElementById('providerSubmenu');
+
+  if (toggleProviderSubmenuBtn && providerSubmenu) {
+    toggleProviderSubmenuBtn.addEventListener('click', () => {
+      const isOpen = providerSubmenu.classList.toggle('open');
+      toggleProviderSubmenuBtn.classList.toggle('expanded', isOpen);
+      toggleProviderSubmenuBtn.setAttribute('aria-expanded', String(isOpen));
+      toggleProviderSubmenuBtn.innerHTML = isOpen ? '&#9662;' : '&#9656;';
+    });
+  }
+
+  let loadedNumberingTables = null;
+  let loadedAnnouncementsList = null;
+
+  function showMainView(viewName, updateHash = true) {
+    const isTable = viewName === 'numbering-table';
+    const isAnnouncements = viewName === 'announcements';
+    const isProvider = !isTable && !isAnnouncements;
+
+    viewProvider.style.display = isProvider ? 'block' : 'none';
+    viewNumberingTable.style.display = isTable ? 'block' : 'none';
+    viewAnnouncements.style.display = isAnnouncements ? 'block' : 'none';
+
+    navProviderLink.classList.toggle('active', isProvider);
+    navNumberingTableLink.classList.toggle('active', isTable);
+    if (navAnnouncementsLink) {
+      navAnnouncementsLink.classList.toggle('active', isAnnouncements);
+    }
+
+    if (isProvider) {
+      navProviderLink.setAttribute('aria-current', 'page');
+      navNumberingTableLink.removeAttribute('aria-current');
+      navAnnouncementsLink?.removeAttribute('aria-current');
+      document.title = 'Dostawca usług - Urząd Komunikacji Elektronicznej';
+      if (updateHash && window.location.hash !== '#dostawca-uslug') {
+        history.replaceState(null, '', '#dostawca-uslug');
+      }
+    } else if (isTable) {
+      navNumberingTableLink.setAttribute('aria-current', 'page');
+      navProviderLink.removeAttribute('aria-current');
+      navAnnouncementsLink?.removeAttribute('aria-current');
+      document.title = 'Tablica numeracji - Urząd Komunikacji Elektronicznej';
+      if (updateHash && window.location.hash !== '#tablica-numeracji') {
+        history.replaceState(null, '', '#tablica-numeracji');
+      }
+      if (!loadedNumberingTables) {
+        loadAndRenderNumberingTables(false);
+      }
+    } else if (isAnnouncements) {
+      navAnnouncementsLink?.setAttribute('aria-current', 'page');
+      navProviderLink.removeAttribute('aria-current');
+      navNumberingTableLink.removeAttribute('aria-current');
+      document.title = 'Komunikaty - Urząd Komunikacji Elektronicznej';
+      if (updateHash && window.location.hash !== '#komunikaty') {
+        history.replaceState(null, '', '#komunikaty');
+      }
+      loadAndRenderPublicAnnouncements(false);
+    }
+  }
+
+  navProviderLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    showMainView('provider', true);
+  });
+
+  navNumberingTableLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    showMainView('numbering-table', true);
+  });
+
+  if (navAnnouncementsLink) {
+    navAnnouncementsLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      showMainView('announcements', true);
+    });
+  }
+
+  window.goToAnnouncements = function goToAnnouncements(event) {
+    if (event && typeof event.preventDefault === 'function') {
+      event.preventDefault();
+    }
+    showMainView('announcements', true);
+  };
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#tablica-numeracji') {
+      showMainView('numbering-table', false);
+    } else if (window.location.hash === '#komunikaty') {
+      showMainView('announcements', false);
+    } else {
+      showMainView('provider', false);
+    }
+  });
+
+  // ================= KOMUNIKATY PUBLICZNE =================
+  const publicAnnouncementsContainer = document.getElementById('publicAnnouncementsContainer');
+  const announcementsMetaText = document.getElementById('announcementsMetaText');
+  const refreshPublicAnnouncementsBtn = document.getElementById('refreshPublicAnnouncementsBtn');
+
+  function renderPublicAnnouncements(list) {
+    if (!publicAnnouncementsContainer) return;
+    const nowMs = Date.now();
+    const activeList = (list || []).filter((ann) => !isAnnouncementExpired(ann, nowMs));
+
+    if (announcementsMetaText) {
+      announcementsMetaText.textContent = `Aktywnych komunikatów: ${activeList.length} · Stan na: ${formatDateTimePl(nowMs)}`;
+    }
+
+    if (activeList.length === 0) {
+      publicAnnouncementsContainer.innerHTML = '<div class="contact-empty-state">Obecnie brak aktywnych komunikatów.</div>';
+      return;
+    }
+
+    publicAnnouncementsContainer.innerHTML = '';
+    activeList.forEach((ann) => {
+      const createdTs = parseValidTimestamp(ann.createdAt);
+      const expTs = parseValidTimestamp(ann.expiresAt);
+      const authorStr = String(ann.authorName || ann.createdBy || '').trim();
+      const expiryInfo = (ann.persistent !== false || !expTs)
+        ? 'Bezterminowy'
+        : `Ważny do: ${formatDateTimePl(expTs)}`;
+
+      const card = document.createElement('article');
+      card.className = 'ann-public-card';
+      card.innerHTML = `
+        <div class="ann-public-header">
+          <h2 class="ann-public-title">${escapeHtml(ann.title || 'Komunikat')}</h2>
+          ${getAnnouncementPriorityBadge(ann.priority)}
+        </div>
+        <div class="ann-public-body">${escapeHtml(ann.content || '')}</div>
+        <div class="ann-public-footer">
+          <span>${createdTs ? `Opublikowano: ${escapeHtml(formatDateTimePl(createdTs))}` : 'Komunikat UKE'}${authorStr ? ` · autor: ${escapeHtml(authorStr)}` : ''}</span>
+          <span>${escapeHtml(expiryInfo)}</span>
+        </div>
+      `;
+      publicAnnouncementsContainer.appendChild(card);
+    });
+  }
+
+  async function loadAndRenderPublicAnnouncements(forceRefresh = false) {
+    if (!publicAnnouncementsContainer) return;
+
+    if (!forceRefresh) {
+      const cached = readSparkCache('public_announcements');
+      if (Array.isArray(cached)) {
+        loadedAnnouncementsList = cached;
+        renderPublicAnnouncements(cached);
+        return;
+      }
+    }
+
+    if (announcementsMetaText) {
+      announcementsMetaText.textContent = 'Pobieranie komunikatów z bazy danych...';
+    }
+
+    try {
+      const snap = await getDocs(collection(db, 'announcements'));
+      const list = [];
+      snap.forEach((d) => {
+        list.push({ id: d.id, ...(d.data() || {}) });
+      });
+      list.sort((a, b) => (parseValidTimestamp(b.createdAt) || 0) - (parseValidTimestamp(a.createdAt) || 0));
+      loadedAnnouncementsList = list;
+      writeSparkCache('public_announcements', list);
+      renderPublicAnnouncements(list);
+    } catch (err) {
+      if (announcementsMetaText) {
+        announcementsMetaText.textContent = 'Błąd pobierania komunikatów.';
+      }
+      publicAnnouncementsContainer.innerHTML = `<div class="contact-error-state">Nie udało się pobrać komunikatów: ${escapeHtml(err.message || err)}</div>`;
+    }
+  }
+
+  if (refreshPublicAnnouncementsBtn) {
+    refreshPublicAnnouncementsBtn.addEventListener('click', () => {
+      loadAndRenderPublicAnnouncements(true);
+    });
+  }
+
+  setInterval(() => {
+    if (viewAnnouncements && viewAnnouncements.style.display !== 'none' && Array.isArray(loadedAnnouncementsList)) {
+      renderPublicAnnouncements(loadedAnnouncementsList);
+    }
+  }, 15000);
+
+  // ================= TABLICA NUMERACJI =================
+  const ntGlobalFilterInput = document.getElementById('ntGlobalFilterInput');
+  const ntExpandAllBtn = document.getElementById('ntExpandAllBtn');
+  const ntCollapseAllBtn = document.getElementById('ntCollapseAllBtn');
+  const ntRefreshBtn = document.getElementById('ntRefreshBtn');
+  const ntLoadingNote = document.getElementById('ntLoadingNote');
+  const numberingTablesContainer = document.getElementById('numberingTablesContainer');
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text == null ? '' : String(text);
+    return div.innerHTML;
+  }
+
+  async function fetchAllNumberingTablesData() {
+    const [metaSnap, dataSnap] = await Promise.all([
+      getDocs(collection(db, 'numberingTablesMeta')),
+      getDocs(collection(db, 'numberingTablesData'))
+    ]);
+
+    const metaMap = {};
+    metaSnap.forEach((d) => {
+      metaMap[d.id] = d.data();
+    });
+
+    const rowsByTableId = {};
+    const colsByTableId = {};
+    const chunksByTableId = {};
+
+    dataSnap.forEach((d) => {
+      const docData = d.data() || {};
+      const tId = docData.tableId;
+      if (!tId) return;
+      if (!chunksByTableId[tId]) chunksByTableId[tId] = [];
+      chunksByTableId[tId].push({
+        chunkIndex: Number(docData.chunkIndex || 0),
+        columns: Array.isArray(docData.columns) ? docData.columns : [],
+        rows: Array.isArray(docData.rows) ? docData.rows : []
+      });
+    });
+
+    Object.keys(chunksByTableId).forEach((tId) => {
+      chunksByTableId[tId].sort((a, b) => a.chunkIndex - b.chunkIndex);
+      const mergedRows = [];
+      let mergedCols = [];
+      chunksByTableId[tId].forEach((ch) => {
+        if (ch.columns.length > mergedCols.length) mergedCols = ch.columns;
+        mergedRows.push(...ch.rows);
+      });
+      rowsByTableId[tId] = mergedRows;
+      colsByTableId[tId] = mergedCols;
+    });
+
+    return NUMBERING_TABLE_DEFINITIONS.map((def) => {
+      const meta = metaMap[def.id] || {};
+      const rows = rowsByTableId[def.id] || [];
+      const columns = (colsByTableId[def.id] && colsByTableId[def.id].length > 0)
+        ? colsByTableId[def.id]
+        : (Array.isArray(meta.columns) ? meta.columns : []);
+      return {
+        ...def,
+        rows,
+        columns,
+        lastFileName: meta.lastFileName || '',
+        updatedAt: meta.updatedAt || ''
+      };
+    });
+  }
+
+  function renderNumberingTables(tablesList, filterText = '') {
+    const query = (filterText || '').trim().toLowerCase();
+    numberingTablesContainer.innerHTML = '';
+
+    let totalMatchingRows = 0;
+    let totalAllRows = 0;
+
+    const groupedByCategory = new Map();
+    tablesList.forEach((t) => {
+      totalAllRows += t.rows.length;
+      const filteredRows = !query
+        ? t.rows
+        : t.rows.filter((r) => {
+          const titleMatch = t.title.toLowerCase().includes(query) || t.category.toLowerCase().includes(query);
+          if (titleMatch) return true;
+          return Object.values(r).some((val) => String(val ?? '').toLowerCase().includes(query));
+        });
+
+      totalMatchingRows += filteredRows.length;
+
+      if (!groupedByCategory.has(t.category)) {
+        groupedByCategory.set(t.category, []);
+      }
+      groupedByCategory.get(t.category).push({
+        ...t,
+        filteredRows
+      });
+    });
+
+    const shouldAutoExpand = Boolean(query) && totalMatchingRows > 0 && totalMatchingRows <= 400;
+
+    groupedByCategory.forEach((categoryTables, categoryName) => {
+      const catSection = document.createElement('section');
+      catSection.className = 'nt-category-group';
+
+      const catHeading = document.createElement('h2');
+      catHeading.className = 'nt-category-heading';
+      catHeading.textContent = categoryName;
+      catSection.appendChild(catHeading);
+
+      categoryTables.forEach((tbl) => {
+        const card = document.createElement('div');
+        card.className = 'nt-accordion-card' + (shouldAutoExpand ? ' open' : '');
+
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'nt-accordion-header';
+        headerBtn.setAttribute('aria-expanded', String(shouldAutoExpand));
+
+        const countLabel = query
+          ? `${tbl.filteredRows.length} / ${tbl.rows.length} rekordów`
+          : `${tbl.rows.length} rekordów`;
+
+        headerBtn.innerHTML = `
+          <span class="nt-accordion-title">${escapeHtml(tbl.title)}</span>
+          <span class="nt-accordion-meta">
+            <span class="prefix-count-badge">${escapeHtml(countLabel)}</span>
+            <span class="nt-chevron">${shouldAutoExpand ? '&#9652;' : '&#9662;'}</span>
+          </span>
+        `;
+
+        const bodyDiv = document.createElement('div');
+        bodyDiv.className = 'nt-accordion-body';
+
+        if (tbl.filteredRows.length === 0) {
+          bodyDiv.innerHTML = tbl.rows.length === 0
+            ? '<div class="nt-empty-table">Brak zaimportowanych danych dla tej tablicy. Zaimportuj plik XML w panelu dewelopera (zakładka „Tablice danych”).</div>'
+            : '<div class="nt-empty-table">Brak rekordów pasujących do wpisanego filtra w tej tablicy.</div>';
+        } else {
+          const cols = (tbl.columns && tbl.columns.length > 0)
+            ? tbl.columns
+            : Object.keys(tbl.filteredRows[0] || {});
+
+          const maxPreview = 500;
+          const displayRows = tbl.filteredRows.slice(0, maxPreview);
+
+          const thHtml = cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
+          const trHtml = displayRows.map((row) => {
+            const tds = cols.map((c) => `<td>${escapeHtml(row[c] ?? '—')}</td>`).join('');
+            return `<tr>${tds}</tr>`;
+          }).join('');
+
+          const limitNote = tbl.filteredRows.length > maxPreview
+            ? `<div class="nt-limit-note">Wyświetlono pierwsze ${maxPreview} z ${tbl.filteredRows.length} pasujących rekordów. Zawęź wyszukiwanie, aby zobaczyć konkretny wpis.</div>`
+            : '';
+
+          bodyDiv.innerHTML = `
+            <div class="table-responsive">
+              <table class="data-table nt-data-table">
+                <thead><tr>${thHtml}</tr></thead>
+                <tbody>${trHtml}</tbody>
+              </table>
+            </div>
+            ${limitNote}
+          `;
+        }
+
+        headerBtn.addEventListener('click', () => {
+          const isOpen = card.classList.toggle('open');
+          headerBtn.setAttribute('aria-expanded', String(isOpen));
+          const chev = headerBtn.querySelector('.nt-chevron');
+          if (chev) chev.innerHTML = isOpen ? '&#9652;' : '&#9662;';
+        });
+
+        card.appendChild(headerBtn);
+        card.appendChild(bodyDiv);
+        catSection.appendChild(card);
+      });
+
+      numberingTablesContainer.appendChild(catSection);
+    });
+
+    if (query) {
+      ntLoadingNote.innerHTML = `Wynik filtrowania dla „<strong>${escapeHtml(filterText.trim())}</strong>”: <strong>${totalMatchingRows}</strong> rekordów (łącznie we wszystkich tablicach: ${totalAllRows}).`;
+    } else {
+      ntLoadingNote.innerHTML = `Załadowano <strong>${NUMBERING_TABLE_DEFINITIONS.length}</strong> tablic numeracji (łącznie rekordów w bazie: <strong>${totalAllRows}</strong>). Kliknij wybraną tablicę, aby rozwinąć jej zawartość.`;
+    }
+  }
+
+  async function loadAndRenderNumberingTables(forceRefresh = false) {
+    if (!forceRefresh) {
+      const cached = readSparkCache('numbering_tables_all');
+      if (Array.isArray(cached)) {
+        loadedNumberingTables = cached;
+        renderNumberingTables(loadedNumberingTables, ntGlobalFilterInput.value);
+        return;
+      }
+    }
+
+    ntLoadingNote.textContent = 'Ładowanie tablic numeracji z bazy danych...';
+    try {
+      loadedNumberingTables = await fetchAllNumberingTablesData();
+      writeSparkCache('numbering_tables_all', loadedNumberingTables);
+      renderNumberingTables(loadedNumberingTables, ntGlobalFilterInput.value);
+    } catch (err) {
+      ntLoadingNote.innerHTML = `<span class="result-error">Błąd ładowania tablic numeracji: ${escapeHtml(err.message || err)}</span>`;
+    }
+  }
+
+  ntGlobalFilterInput.addEventListener('input', () => {
+    if (!loadedNumberingTables) {
+      loadAndRenderNumberingTables(false);
+      return;
+    }
+    renderNumberingTables(loadedNumberingTables, ntGlobalFilterInput.value);
+  });
+
+  ntExpandAllBtn.addEventListener('click', () => {
+    numberingTablesContainer.querySelectorAll('.nt-accordion-card').forEach((card) => {
+      card.classList.add('open');
+      const btn = card.querySelector('.nt-accordion-header');
+      const chev = card.querySelector('.nt-chevron');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      if (chev) chev.innerHTML = '&#9652;';
+    });
+  });
+
+  ntCollapseAllBtn.addEventListener('click', () => {
+    numberingTablesContainer.querySelectorAll('.nt-accordion-card').forEach((card) => {
+      card.classList.remove('open');
+      const btn = card.querySelector('.nt-accordion-header');
+      const chev = card.querySelector('.nt-chevron');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (chev) chev.innerHTML = '&#9662;';
+    });
+  });
+
+  ntRefreshBtn.addEventListener('click', () => {
+    loadAndRenderNumberingTables(true);
+  });
+
+  if (window.location.hash === '#tablica-numeracji') {
+    showMainView('numbering-table', false);
+  } else if (window.location.hash === '#komunikaty') {
+    showMainView('announcements', false);
+  } else {
+    showMainView('provider', false);
+  }
+
+  // ================= WYSZUKIWARKA DOSTAWCY USŁUG =================
+  const HISTORY_STORAGE_KEY = 'uke_recent_searches_v1';
+  const MAX_HISTORY_ITEMS = 8;
 
   const searchForm = document.getElementById('searchForm');
   const phoneInput = document.getElementById('phoneInput');
   const clearInputBtn = document.getElementById('clearInputBtn');
   const resultBox = document.getElementById('resultBox');
   const resultMeta = document.getElementById('resultMeta');
-  const portabilityAlert = document.getElementById('portabilityAlert');
   const copyResultBtn = document.getElementById('copyResultBtn');
   const copyBtnText = document.getElementById('copyBtnText');
+  const portabilityAlert = document.getElementById('portabilityAlert');
   const historyPanel = document.getElementById('historyPanel');
   const historyList = document.getElementById('historyList');
+  const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+  const dbDateEl = document.getElementById('dbDate');
 
-  let searchHistory = [];
-  let lastPlainResult = '';
+  let cachedPlanRules = null;
 
-  function buildValidDate(day, month, year) {
-    const d = Number(day);
-    const m = Number(month);
-    const y = Number(year);
-    if (!Number.isInteger(d) || !Number.isInteger(m) || !Number.isInteger(y)) return null;
-    if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
-
-    const dt = new Date(y, m - 1, d);
-    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
-      return null;
-    }
-    return dt;
-  }
-
-  function formatDateObject(dt) {
-    return (
-      dt.toLocaleDateString('pl-PL', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      }) + ' r.'
-    );
-  }
-
-  function extractValidDate(rawDate) {
-    if (!rawDate) return null;
-
-    if (rawDate instanceof Date) {
-      return Number.isNaN(rawDate.getTime()) ? null : rawDate;
-    }
-
-    if (typeof rawDate === 'object') {
-      if (typeof rawDate.toDate === 'function') {
-        const dt = rawDate.toDate();
-        return Number.isNaN(dt.getTime()) ? null : dt;
-      }
-      if (typeof rawDate.seconds === 'number') {
-        const dt = new Date(rawDate.seconds * 1000);
-        return Number.isNaN(dt.getTime()) ? null : dt;
-      }
-      return null;
-    }
-
-    const str = String(rawDate).trim();
-    if (!str) return null;
-
-    const plMatch = str.match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s*r\.)?$/);
-    if (plMatch) {
-      return buildValidDate(plMatch[1], plMatch[2], plMatch[3]);
-    }
-
-    const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/);
-    if (isoMatch) {
-      return buildValidDate(isoMatch[3], isoMatch[2], isoMatch[1]);
-    }
-
-    const slashMatch = str.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
-    if (slashMatch) {
-      return buildValidDate(slashMatch[1], slashMatch[2], slashMatch[3]);
-    }
-
-    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(str)) {
-      const parsed = new Date(str);
-      if (!Number.isNaN(parsed.getTime()) && parsed.getFullYear() >= 1990 && parsed.getFullYear() <= 2100) {
-        return parsed;
-      }
-    }
-
-    return null;
-  }
-
-  function pickNewestDate(candidates) {
-    let newest = null;
-    for (const candidate of candidates) {
-      const dt = extractValidDate(candidate);
-      if (dt && (!newest || dt.getTime() > newest.getTime())) {
-        newest = dt;
-      }
-    }
-    return newest;
-  }
-
-  async function fetchLatestDbDateFromFirestore() {
-    return cachedRequest('latest_db_date', DB_DATE_TTL_MS, async () => {
-      const candidates = [];
-
-      try {
-        const latestSnap = await getDoc(doc(db, 'nrnp_imports', 'latest'));
-        if (latestSnap.exists()) {
-          const d = latestSnap.data() || {};
-          candidates.push(d.headerDate, d.date, d.importedAt, d.updatedAt);
-        }
-      } catch (e) {
-        // Ignoruj błąd odczytu nrnp_imports/latest
-      }
-
-      try {
-        const filesQuery = query(
-          collection(db, 'numberingPlanFiles'),
-          orderBy('uploadedAt', 'desc'),
-          limit(3)
-        );
-        const filesSnap = await getDocs(filesQuery);
-        filesSnap.forEach((docSnap) => {
-          const f = docSnap.data() || {};
-          candidates.push(f.headerDate, f.uploadedAt, f.updatedAt);
-        });
-      } catch (e) {
-        // Kolekcja może nie istnieć lub brakować indeksu
-      }
-
-      const newestDate = pickNewestDate(candidates);
-      return newestDate ? formatDateObject(newestDate) : todayFormatted;
-    });
-  }
-
-  async function syncDbDateFromNrnpImport() {
+  async function hydrateLatestDbDate() {
     if (!dbDateEl) return;
-    dbDateEl.textContent = todayFormatted;
+
+    const cachedDate = readSparkCache('latest_db_date');
+    if (cachedDate) {
+      dbDateEl.textContent = cachedDate;
+      return;
+    }
+
+    let latestTs = 0;
+    const consider = (rawVal) => {
+      const ts = parseValidTimestamp(rawVal);
+      if (ts && ts > latestTs) {
+        latestTs = ts;
+      }
+    };
 
     try {
-      const fetchedDate = await fetchLatestDbDateFromFirestore();
-      if (fetchedDate) {
-        dbDateEl.textContent = fetchedDate;
+      const [planFilesSnap, nrnpImportsSnap] = await Promise.all([
+        getDocs(collection(db, 'numberingPlanFiles')),
+        getDocs(collection(db, 'nrnp_imports'))
+      ]);
+
+      planFilesSnap.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.headerDate);
+        consider(data.uploadedAt);
+      });
+
+      nrnpImportsSnap.forEach((d) => {
+        const data = d.data() || {};
+        consider(data.headerDate);
+        consider(data.importedAt);
+      });
+
+      if (latestTs > 0) {
+        const formatted = formatPlDate(latestTs);
+        dbDateEl.textContent = formatted;
+        writeSparkCache('latest_db_date', formatted);
       }
     } catch (e) {
-      dbDateEl.textContent = todayFormatted;
+      // Pozostaw domyślną datę z HTML w razie błędu połączenia
     }
   }
 
-  async function lookupPhoneInFirestore(number) {
-    return cachedRequest(`phone_${number}`, PHONE_LOOKUP_TTL_MS, async () => {
-      try {
-        const snap = await getDoc(doc(db, 'phoneNumbers', number));
-        if (snap.exists()) {
-          const data = snap.data();
-          return {
-            operator: data.operator,
-            type: data.type || 'Numer z bazy Firebase',
-            source: 'baza numerów w Firebase'
-          };
-        }
-      } catch (e) {
-        // Ignoruj błąd odczytu pojedynczego numeru
-      }
-      return null;
-    });
+  hydrateLatestDbDate();
+
+  function normalizePhone(raw) {
+    let cleaned = (raw || '').trim().replace(/[\s\-().]/g, '');
+    if (cleaned.startsWith('+48')) cleaned = cleaned.slice(3);
+    else if (cleaned.startsWith('0048')) cleaned = cleaned.slice(4);
+    return cleaned;
   }
 
-  async function lookupNrnpInFirestore(queryValue) {
-    const upper = String(queryValue || '').trim().toUpperCase();
-    if (!upper) return null;
-
-    return cachedRequest(`nrnp_${upper}`, PHONE_LOOKUP_TTL_MS, async () => {
-      try {
-        const directSnap = await getDoc(doc(db, 'nrnp_numbers', upper));
-        if (directSnap.exists()) {
-          const d = directSnap.data() || {};
-          const providerName = d.provider?.name || 'Nieznany dostawca';
-          const providerId = d.provider?.id ? ` (ID: ${d.provider.id})` : '';
-          return {
-            operator: `${providerName}${providerId}`,
-            type: d.routingTypeName || 'Wpis NRNP',
-            source: `nrnp_numbers (${d.routingNumber || upper}${d.zone?.name ? `, ${d.zone.name}` : ''})`
-          };
-        }
-      } catch (e) {
-        // Ignoruj błąd odczytu nrnp_numbers
-      }
-      return null;
-    });
+  function isValidNrnpCode(val) {
+    return /^\d{4,12}$/.test(val);
   }
 
-  function extractRulesFromDocs(snapshot, fallbackSourceLabel) {
-    const rules = [];
-    snapshot.forEach((d) => {
-      const data = d.data() || {};
-      const entries = Array.isArray(data.entries) ? data.entries : [data];
+  async function fetchNumberingPlanRules(forceRefresh = false) {
+    if (!forceRefresh && Array.isArray(cachedPlanRules)) {
+      return cachedPlanRules;
+    }
 
-      entries.forEach((entry) => {
-        if (!entry || !entry.operator) return;
-        const cleanPrefixes = Array.isArray(entry.prefixes)
-          ? entry.prefixes.map((p) => String(p).replace(/\D+/g, '')).filter(Boolean)
-          : [];
+    if (!forceRefresh) {
+      const cached = readSparkCache('numbering_plan_rules');
+      if (Array.isArray(cached) && cached.length > 0) {
+        cachedPlanRules = cached;
+        return cachedPlanRules;
+      }
+    }
 
-        if (cleanPrefixes.length > 0) {
+    try {
+      const snap = await getDocs(collection(db, 'numberingPlan'));
+      const rules = [];
+      snap.forEach((d) => {
+        const data = d.data();
+        if (data && data.operator && Array.isArray(data.prefixes) && data.prefixes.length > 0) {
           rules.push({
-            operator: String(entry.operator).trim(),
-            type: String(entry.type || 'Sieć ruchoma').trim(),
-            prefixes: cleanPrefixes,
-            sourceLabel: data.fileName
-              ? `${fallbackSourceLabel} (${data.fileName})`
-              : fallbackSourceLabel
+            operator: String(data.operator).trim(),
+            type: String(data.type || 'Sieć ruchoma').trim(),
+            prefixes: data.prefixes.map((p) => String(p).trim()).filter(Boolean)
           });
         }
       });
-    });
-    return rules;
-  }
-
-  async function getCachedPlanRules() {
-    return cachedRequest('numbering_plan_rules', PLAN_RULES_TTL_MS, async () => {
-      const rules = [];
-      try {
-        const planSnap = await getDocs(collection(db, 'numberingPlan'));
-        rules.push(...extractRulesFromDocs(planSnap, 'plan numeracji w bazie'));
-      } catch (e) {
-        // Ignoruj błąd odczytu numberingPlan
+      if (rules.length > 0) {
+        cachedPlanRules = rules;
+        writeSparkCache('numbering_plan_rules', rules);
+        return rules;
       }
-      return rules;
-    });
+    } catch (e) {
+      // Fallback do wbudowanego planu numeracji
+    }
+    cachedPlanRules = FALLBACK_PREFIX_RULES;
+    return cachedPlanRules;
   }
 
-  async function lookupOperatorInDbPlan(number) {
-    try {
-      const rules = await getCachedPlanRules();
-      const maxLen = Math.min(8, number.length - 1);
-      for (let len = maxLen; len >= 2; len--) {
-        const sub = number.substring(0, len);
-        for (const rule of rules) {
-          if (rule.prefixes.includes(sub)) {
-            return {
-              operator: rule.operator,
-              type: rule.type,
-              source: `${rule.sourceLabel}, prefiks ${sub}`
+  function lookupByNumberingPlan(normalizedNumber, rules) {
+    let bestMatch = null;
+    for (const entry of rules) {
+      for (const prefix of entry.prefixes) {
+        if (normalizedNumber.startsWith(prefix)) {
+          if (!bestMatch || prefix.length > bestMatch.prefix.length) {
+            bestMatch = {
+              operator: entry.operator,
+              type: entry.type,
+              prefix
             };
           }
         }
       }
-    } catch (e) {
-      // Ignoruj błąd dopasowania prefiksu
     }
-    return null;
+    return bestMatch;
   }
 
-  function setPortabilityAlertVisible(visible) {
-    portabilityAlert.classList.toggle('visible', Boolean(visible));
+  function updateClearButtonVisibility() {
+    clearInputBtn.style.display = phoneInput.value.length > 0 ? 'flex' : 'none';
   }
 
-  function loadHistory() {
+  function resetCopyButton() {
+    copyResultBtn.classList.remove('copied');
+    copyBtnText.textContent = 'Kopiuj wynik';
+  }
+
+  function getPlainResultText() {
+    return (resultBox.innerText || resultBox.textContent || '').trim();
+  }
+
+  function updateCopyButtonVisibility() {
+    const hasText = getPlainResultText().length > 0;
+    const isError = resultBox.querySelector('.result-error') !== null;
+    copyResultBtn.style.display = hasText && !isError ? 'inline-flex' : 'none';
+  }
+
+  function setResultHtml(html, showAlert = false) {
+    resultBox.innerHTML = html;
+    portabilityAlert.classList.toggle('visible', showAlert);
+    resetCopyButton();
+    updateCopyButtonVisibility();
+  }
+
+  function readHistory() {
     try {
-      const raw = sessionStorage.getItem(HISTORY_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          searchHistory = parsed.slice(0, 6);
-        }
-      }
+      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
-      searchHistory = [];
-    }
-    renderHistory();
-  }
-
-  function persistHistory() {
-    try {
-      sessionStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(searchHistory));
-    } catch (e) {
-      // Ignoruj błędy pamięci sesji
+      return [];
     }
   }
 
-  function toggleClearButton() {
-    clearInputBtn.style.display = phoneInput.value.length > 0 ? 'block' : 'none';
-  }
-
-  function clearInput() {
-    phoneInput.value = '';
-    toggleClearButton();
-    resultBox.innerHTML = '';
-    resultMeta.textContent = '';
-    setPortabilityAlertVisible(false);
-    copyResultBtn.style.display = 'none';
-    lastPlainResult = '';
-    phoneInput.focus();
-  }
-
-  function normalizePhoneNumber(rawInput) {
-    let cleaned = rawInput.trim().replace(/[\s\-().]/g, '');
-    if (cleaned.startsWith('+48')) {
-      cleaned = cleaned.slice(3);
-    } else if (cleaned.startsWith('0048')) {
-      cleaned = cleaned.slice(4);
-    }
-    return cleaned;
-  }
-
-  function addToHistory(number) {
-    searchHistory = searchHistory.filter((item) => item !== number);
-    searchHistory.unshift(number);
-    if (searchHistory.length > 6) {
-      searchHistory.pop();
-    }
-    persistHistory();
-    renderHistory();
-  }
-
-  function clearHistory() {
-    searchHistory = [];
-    persistHistory();
-    renderHistory();
+  function writeHistory(items) {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY_ITEMS)));
   }
 
   function renderHistory() {
-    if (searchHistory.length === 0) {
-      historyPanel.style.display = 'none';
+    const items = readHistory();
+    historyList.innerHTML = '';
+
+    if (items.length === 0) {
+      historyPanel.classList.remove('visible');
       return;
     }
 
-    historyPanel.style.display = 'block';
-    historyList.innerHTML = '';
-
-    searchHistory.forEach((num) => {
+    historyPanel.classList.add('visible');
+    items.forEach((entry) => {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'history-chip';
-      btn.textContent = num;
+      btn.title = `Sprawdź ponownie: ${entry.number} (${entry.operator})`;
+      btn.innerHTML = `
+        <span class="history-chip-number">${escapeHtml(entry.number)}</span>
+        <span class="history-chip-operator">${escapeHtml(entry.operator)}</span>
+      `;
       btn.addEventListener('click', () => {
-        phoneInput.value = num;
-        toggleClearButton();
-        executeSearch(num);
+        phoneInput.value = entry.number;
+        updateClearButtonVisibility();
+        performLookup(entry.number, { recordHistory: false });
       });
       li.appendChild(btn);
       historyList.appendChild(li);
     });
   }
 
-  async function executeSearch(normalizedNumber) {
-    resultBox.innerHTML = '<span class="result-info">Sprawdzanie numeru w bazie...</span>';
+  function pushHistory(number, operator) {
+    const items = readHistory().filter((item) => item.number !== number);
+    items.unshift({ number, operator, checkedAt: new Date().toISOString() });
+    writeHistory(items);
+    renderHistory();
+  }
+
+  async function lookupPhoneNumber(normalized) {
+    const cachedPhone = readSparkCache(`phone_${normalized}`);
+    if (cachedPhone) {
+      return {
+        source: 'db',
+        operator: cachedPhone.operator,
+        type: cachedPhone.type || 'Sieć ruchoma'
+      };
+    }
+
+    try {
+      const phoneSnap = await getDoc(doc(db, 'phoneNumbers', normalized));
+      if (phoneSnap.exists()) {
+        const data = phoneSnap.data();
+        writeSparkCache(`phone_${normalized}`, data);
+        return {
+          source: 'db',
+          operator: data.operator,
+          type: data.type || 'Sieć ruchoma'
+        };
+      }
+    } catch (err) {
+      // W razie błędu odczytu pojedynczego dokumentu przejdź do planu numeracji
+    }
+
+    const planRules = await fetchNumberingPlanRules(false);
+    const planMatch = lookupByNumberingPlan(normalized, planRules);
+    if (planMatch) {
+      return {
+        source: 'plan',
+        operator: planMatch.operator,
+        type: planMatch.type,
+        prefix: planMatch.prefix
+      };
+    }
+
+    return null;
+  }
+
+  async function lookupNrnpCode(code) {
+    const snap = await getDoc(doc(db, 'nrnp_numbers', code));
+    if (!snap.exists()) return null;
+    return snap.data();
+  }
+
+  async function performLookup(rawValue, options = { recordHistory: true }) {
+    const cleaned = normalizePhone(rawValue);
     resultMeta.textContent = '';
 
-    const isNineDigitPhone = /^\d{9}$/.test(normalizedNumber);
-    const phoneMatch = isNineDigitPhone ? await lookupPhoneInFirestore(normalizedNumber) : null;
-    const nrnpMatch = await lookupNrnpInFirestore(normalizedNumber);
-    const planMatch = isNineDigitPhone ? await lookupOperatorInDbPlan(normalizedNumber) : null;
-    const match = phoneMatch || nrnpMatch || planMatch;
-
-    if (match) {
-      resultBox.innerHTML = `Operatorem numeru <strong>${normalizedNumber}</strong> jest ${match.operator}`;
-      resultMeta.textContent = `Rodzaj sieci: ${match.type} · Źródło: ${match.source}`;
-      lastPlainResult = `Operatorem numeru ${normalizedNumber} jest ${match.operator}`;
-      copyResultBtn.style.display = 'inline-flex';
-    } else {
-      resultBox.innerHTML = '<span class="result-error">Podany numer telefonu nie figuruję w bazie PLI CBD</span>';
-      resultMeta.textContent = `Sprawdzany numer: ${normalizedNumber}`;
-      lastPlainResult = '';
-      copyResultBtn.style.display = 'none';
+    if (!cleaned) {
+      setResultHtml('<span class="result-error">Wprowadź 9-cyfrowy numer telefonu lub kod NRNP.</span>', false);
+      return;
     }
 
-    setPortabilityAlertVisible(true);
-    addToHistory(normalizedNumber);
+    if (!/^\d+$/.test(cleaned)) {
+      setResultHtml('<span class="result-error">Numer telefonu lub kod NRNP może składać się wyłącznie z cyfr.</span>', false);
+      return;
+    }
+
+    if (/^\d{9}$/.test(cleaned)) {
+      setResultHtml('<span class="result-info">Wyszukiwanie dostawcy usług w bazie danych...</span>', false);
+      try {
+        const match = await lookupPhoneNumber(cleaned);
+        if (match) {
+          const sourceNote = match.source === 'db'
+            ? 'Źródło: baza numerów PLI CBD (wpis bezpośredni)'
+            : `Źródło: plan numeracji (dopasowany prefiks: ${match.prefix})`;
+
+          setResultHtml(
+            `Dla numeru <strong>${escapeHtml(cleaned)}</strong> aktualny dostawca usług to: <strong>${escapeHtml(match.operator)}</strong> <span class="result-type">(${escapeHtml(match.type)})</span>`,
+            true
+          );
+          resultMeta.textContent = `${sourceNote} · Stan na dzień: ${dbDateEl ? dbDateEl.textContent : '30.11.2026 r.'}`;
+          if (options.recordHistory) {
+            pushHistory(cleaned, match.operator);
+          }
+        } else {
+          setResultHtml(
+            `Dla numeru <strong>${escapeHtml(cleaned)}</strong> nie znaleziono przypisanego dostawcy usług w bazie danych ani w planie numeracji.`,
+            false
+          );
+        }
+      } catch (err) {
+        setResultHtml(`<span class="result-error">Błąd połączenia z bazą danych: ${escapeHtml(err.message || err)}</span>`, false);
+      }
+      return;
+    }
+
+    if (isValidNrnpCode(cleaned)) {
+      setResultHtml('<span class="result-info">Wyszukiwanie numeru rutingowego NRNP w bazie danych...</span>', false);
+      try {
+        const nrnp = await lookupNrnpCode(cleaned);
+        if (nrnp) {
+          const providerName = nrnp.provider?.name || 'Nie podano operatora';
+          const providerId = nrnp.provider?.id ? ` (RPT: ${nrnp.provider.id})` : '';
+          const zoneName = nrnp.zone?.name || '';
+          const zoneSymbol = nrnp.zone?.symbol ? ` [${nrnp.zone.symbol}]` : '';
+          const routingType = nrnp.routingTypeName || '';
+          const area = nrnp.area || '';
+
+          const detailsParts = [];
+          if (routingType) detailsParts.push(`Rodzaj: ${routingType}`);
+          if (zoneName || zoneSymbol) detailsParts.push(`Strefa: ${zoneName}${zoneSymbol}`);
+          if (area) detailsParts.push(`Obszar: ${area}`);
+          if (nrnp.modifyDate) detailsParts.push(`Modyfikacja: ${nrnp.modifyDate}`);
+
+          setResultHtml(
+            `Kod NRNP <strong>${escapeHtml(nrnp.routingNumber)}</strong> – operator: <strong>${escapeHtml(providerName)}${escapeHtml(providerId)}</strong>${detailsParts.length ? `<div class="result-nrnp-details">${escapeHtml(detailsParts.join(' · '))}</div>` : ''}`,
+            false
+          );
+          resultMeta.textContent = `Źródło: baza numerów rutingowych NRNP · Plik: ${nrnp.sourceFile || 'NRNP.xml'}`;
+          if (options.recordHistory) {
+            pushHistory(cleaned, `${providerName}${providerId}`);
+          }
+        } else {
+          setResultHtml(
+            `Dla kodu NRNP <strong>${escapeHtml(cleaned)}</strong> nie znaleziono wpisu w bazie numerów rutingowych.`,
+            false
+          );
+        }
+      } catch (err) {
+        setResultHtml(`<span class="result-error">Błąd wyszukiwania kodu NRNP: ${escapeHtml(err.message || err)}</span>`, false);
+      }
+      return;
+    }
+
+    setResultHtml('<span class="result-error">Wprowadź poprawny 9-cyfrowy numer telefonu lub kod NRNP.</span>', false);
   }
 
-  function copyResult() {
-    if (!lastPlainResult) return;
-    navigator.clipboard.writeText(lastPlainResult).then(() => {
+  phoneInput.addEventListener('input', updateClearButtonVisibility);
+
+  clearInputBtn.addEventListener('click', () => {
+    phoneInput.value = '';
+    updateClearButtonVisibility();
+    resultMeta.textContent = '';
+    setResultHtml('', false);
+    phoneInput.focus();
+  });
+
+  copyResultBtn.addEventListener('click', async () => {
+    const textToCopy = getPlainResultText();
+    if (!textToCopy) return;
+
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      copyResultBtn.classList.add('copied');
       copyBtnText.textContent = 'Skopiowano';
       setTimeout(() => {
-        copyBtnText.textContent = 'Kopiuj wynik';
-      }, 1800);
-    });
-  }
-
-  function handleSearch(event) {
-    event.preventDefault();
-    const rawTrimmed = phoneInput.value.trim();
-    const normalized = normalizePhoneNumber(rawTrimmed);
-
-    if (!normalized) {
-      resultBox.innerHTML = '<span class="result-error">Wprowadź numer telefonu przed rozpoczęciem wyszukiwania.</span>';
-      resultMeta.textContent = '';
-      setPortabilityAlertVisible(false);
-      copyResultBtn.style.display = 'none';
-      return;
+        resetCopyButton();
+      }, 2000);
+    } catch (e) {
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      copyResultBtn.classList.add('copied');
+      copyBtnText.textContent = 'Skopiowano';
+      setTimeout(() => {
+        resetCopyButton();
+      }, 2000);
     }
+  });
 
-    const isNineDigitPhone = /^\d{9}$/.test(normalized);
-    const isNrnpCode = /^[A-Za-z0-9_-]{2,18}$/.test(rawTrimmed) && /[A-Za-z]/.test(rawTrimmed);
+  clearHistoryBtn.addEventListener('click', () => {
+    localStorage.removeItem(HISTORY_STORAGE_KEY);
+    renderHistory();
+  });
 
-    if (!isNineDigitPhone && !isNrnpCode) {
-      resultBox.innerHTML = '<span class="result-error">Niepoprawny format numeru. Wymagany jest 9-cyfrowy krajowy numer abonenta lub kod NRNP.</span>';
-      resultMeta.textContent = '';
-      setPortabilityAlertVisible(false);
-      copyResultBtn.style.display = 'none';
-      return;
-    }
+  searchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    performLookup(phoneInput.value, { recordHistory: true });
+  });
 
-    const queryKey = isNineDigitPhone ? normalized : rawTrimmed.toUpperCase();
-    phoneInput.value = queryKey;
-    toggleClearButton();
-    executeSearch(queryKey);
-  }
-
-  phoneInput.addEventListener('input', toggleClearButton);
-  clearInputBtn.addEventListener('click', clearInput);
-  searchForm.addEventListener('submit', handleSearch);
-  copyResultBtn.addEventListener('click', copyResult);
-  document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
-
-  loadHistory();
-  syncDbDateFromNrnpImport();
+  updateClearButtonVisibility();
+  updateCopyButtonVisibility();
+  renderHistory();
 });
